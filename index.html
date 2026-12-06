@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lær dansk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, patient, encouraging — a kitchen-table word game for one learner.
+   IDEA: a stack of Danish picture cards, the kind you leave on the fridge.
+   PICTURE: the card itself, huge: picture, Danish word, a speaker button.
+   COLOUR and TYPE: Danish flag red + white, warm sand ground, green for "right". Nunito + Noto Sans Thai, big sizes.
+   LAYOUT: one column, max 640px, big 64px+ buttons, Thai first then English everywhere. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f1e8,#1b1614);--card:light-dark(#ffffff,#2a2220);--ink:light-dark(#241a17,#f6eee8);
+--mute:light-dark(#6f625b,#bfaea5);--red:#c8102e;--redsoft:light-dark(#fbe3e6,#4a1d24);
+--ok:#1f8a4c;--oksoft:light-dark(#dcf3e4,#173b27);--bad:light-dark(#fbe3e6,#4a1d24);--line:light-dark(#eadfd3,#3d322e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Nunito","Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.th{font-family:"Noto Sans Thai","Nunito",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #2a6fdb;outline-offset:3px}
+header{background:var(--red);color:#fff;padding:18px max(5vw,16px) 22px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;top:0;bottom:0;left:clamp(90px,22vw,180px);width:22px;background:#fff;opacity:.18}
+header::before{content:"";position:absolute;left:0;right:0;top:50%;height:22px;margin-top:-11px;background:#fff;opacity:.18}
+.hin{position:relative;z-index:1;max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header h1{margin:0;font:900 clamp(32px,7vw,46px)/1.05 "Nunito",sans-serif}
+header p{margin:4px 0 0;font-size:18px;opacity:.95}
+.back{display:none;flex:none;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;align-items:center;justify-content:center}
+.back svg{width:28px;height:28px}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{background:var(--card);border-radius:22px;padding:16px 14px;text-align:left;box-shadow:0 2px 0 var(--line),0 8px 22px rgba(80,40,20,.07);display:flex;flex-direction:column;gap:2px;min-height:150px}
+.tile .em{font-size:44px;line-height:1.1}
+.tile b{font:800 22px/1.2 "Nunito",sans-serif;margin-top:6px}
+.tile .t{font-size:17px}.tile .e{font-size:14px;color:var(--mute)}
+.stars{color:#e3a008;font-size:18px;letter-spacing:2px;margin-top:auto}
+.stars i,.done .big i{font-style:normal;color:var(--line)}
+.intro{margin:0 0 16px;color:var(--mute);font-size:16px}
+.note{background:var(--redsoft);border-radius:14px;padding:10px 14px;font-size:15px;margin-bottom:14px;display:none}
+.big2{display:grid;gap:14px}
+.bbtn{display:flex;align-items:center;gap:16px;padding:20px;border-radius:22px;background:var(--card);box-shadow:0 2px 0 var(--line),0 8px 22px rgba(80,40,20,.07);text-align:left;min-height:96px}
+.bbtn .ic{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--redsoft);color:var(--red)}
+.bbtn .ic svg{width:30px;height:30px}
+.bbtn.play .ic{background:var(--red);color:#fff}
+.bbtn b{display:block;font-size:24px;line-height:1.2}.bbtn span{color:var(--mute);font-size:16px}
+.card{background:var(--card);border-radius:28px;padding:24px 20px;text-align:center;box-shadow:0 2px 0 var(--line),0 12px 30px rgba(80,40,20,.09)}
+.pic{display:grid;place-items:center;height:130px;font-size:96px;line-height:1}
+.pic .num{font:900 104px/1 "Nunito",sans-serif;color:var(--red)}
+.pic .sw{width:120px;height:120px;border-radius:50%;border:4px solid var(--line)}
+.da{font:900 clamp(34px,9vw,52px)/1.1 "Nunito",sans-serif;margin:10px 0 4px;text-wrap:balance}
+.mean .t{font-size:26px;font-weight:700}.mean .e{font-size:18px;color:var(--mute)}
+.say{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.sp{display:flex;align-items:center;gap:8px;height:56px;padding:0 20px;border-radius:30px;background:var(--red);color:#fff;font-weight:800}
+.sp.slow{background:var(--redsoft);color:var(--red)}
+.sp svg{width:24px;height:24px}
+.nav{display:flex;gap:12px;margin-top:18px}
+.nav button{flex:1;height:64px;border-radius:20px;background:var(--card);box-shadow:0 2px 0 var(--line);font-weight:800;font-size:18px}
+.nav .go{background:var(--red);color:#fff;box-shadow:none}
+.dots{text-align:center;color:var(--mute);margin-top:12px;font-size:16px}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:16px}
+.bar div{height:100%;background:var(--red);transition:width .4s}
+.q{font-size:17px;color:var(--mute);margin:4px 0 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.opt{background:var(--card);border-radius:20px;padding:14px 10px;min-height:110px;box-shadow:0 2px 0 var(--line),0 6px 16px rgba(80,40,20,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:3px solid transparent;transition:transform .15s}
+.opt .oe{font-size:38px;line-height:1.1}.opt .ot{font-size:21px;font-weight:700;line-height:1.25}.opt .oen{font-size:14px;color:var(--mute)}
+.opt .oda{font:800 24px/1.2 "Nunito",sans-serif}
+.opt.ok{background:var(--oksoft);border-color:var(--ok)}
+.opt.no{background:var(--bad);border-color:var(--red);opacity:.85}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:16px;border-radius:20px;padding:14px 16px;align-items:center;gap:12px}
+.fb.on{display:flex}.fb.good{background:var(--oksoft)}.fb.bad{background:var(--bad)}
+.fb p{margin:0;flex:1;font-size:18px;line-height:1.35}.fb p b{font-size:22px}
+.fb button{flex:none;height:60px;padding:0 22px;border-radius:18px;background:var(--red);color:#fff;font-weight:800;font-size:18px}
+.fb.good button{background:var(--ok)}
+.done{text-align:center}
+.done .big{font-size:64px;letter-spacing:6px;color:#e3a008}
+.done h2{font:900 40px/1.1 "Nunito",sans-serif;margin:6px 0}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.opt.ok{animation:pop .35s}
+@media(prefers-reduced-motion:reduce){.opt.ok{animation:none}.bar div{transition:none}}
+@media(max-width:380px){.opt .ot{font-size:18px}.opt .oda{font-size:20px}.tile{min-height:136px}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <button class="back" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div><h1 id="htitle">Lær dansk</h1><p class="th" id="hsub">เรียนภาษาเดนมาร์ก · Learn Danish</p></div>
+</div></header>
+<main>
+
+  <section class="view on" id="home">
+    <p class="intro th">เลือกหัวข้อ · Choose a topic</p>
+    <div class="grid" id="cats"></div>
+  </section>
+
+  <section class="view" id="menu">
+    <div class="big2">
+      <button class="bbtn" id="goLearn"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a3 3 0 0 0-1 .2"/><path d="M20 5v13h-7"/></svg></span><span><b class="th">เรียนคำศัพท์</b><span>Learn the words</span></span></button>
+      <button class="bbtn play" id="goPlay"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span><b class="th">เล่นเกม</b><span>Play the game</span></span></button>
+    </div>
+  </section>
+
+  <section class="view" id="learn">
+    <div class="card">
+      <div class="pic" id="lpic"></div>
+      <div class="da" id="lda"></div>
+      <div class="say">
+        <button class="sp" id="lsay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="th">ฟัง</span></button>
+        <button class="sp slow" id="lslow"><span class="th">ช้า</span>&nbsp;· Slow</button>
+      </div>
+      <div class="mean"><div class="t th" id="lth"></div><div class="e" id="len"></div></div>
+    </div>
+    <div class="nav"><button id="lprev"><span class="th">ก่อนหน้า</span> · Back</button><button class="go" id="lnext"><span class="th">ถัดไป</span> · Next</button></div>
+    <div class="dots" id="ldots"></div>
+  </section>
+
+  <section class="view" id="quiz">
+    <div class="bar"><div id="qbar"></div></div>
+    <div class="card">
+      <div class="pic" id="qpic"></div>
+      <div class="da" id="qda"></div>
+      <div class="say" id="qsay"><button class="sp" id="qplay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="th">ฟัง</span></button><button class="sp slow" id="qslow"><span class="th">ช้า</span>&nbsp;· Slow</button></div>
+      <p class="q th" id="qask"></p>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"><p id="fbt"></p><button id="fbn"><span class="th">ต่อไป</span> ›</button></div>
+  </section>
+
+  <section class="view" id="done">
+    <div class="card done">
+      <div class="big" id="dstars"></div>
+      <h2 id="dscore"></h2>
+      <p class="th" id="dmsg" style="font-size:22px;margin:4px 0 0"></p>
+      <p id="dmsgen" style="color:var(--mute);margin:0"></p>
+    </div>
+    <div class="nav"><button id="dhome"><span class="th">หน้าแรก</span> · Home</button><button class="go" id="dagain"><span class="th">เล่นอีกครั้ง</span> · Again</button></div>
+  </section>
+</main>
+
+<script>
+{
+const CATS=[
+ {id:'hej',da:'Hilsner',th:'คำทักทาย',en:'Greetings',em:'👋',w:[
+  ['Hej','สวัสดี','Hello','👋'],['Farvel','ลาก่อน','Goodbye','🙋'],['Godmorgen','อรุณสวัสดิ์','Good morning','🌅'],
+  ['Godnat','ราตรีสวัสดิ์','Good night','🌙'],['Tak','ขอบคุณ','Thank you','🙏'],['Tusind tak','ขอบคุณมาก','Thank you very much','💐'],
+  ['Ja','ใช่','Yes','✅'],['Nej','ไม่','No','❌'],['Undskyld','ขอโทษ','Sorry / Excuse me','😔'],['Vi ses','แล้วเจอกัน','See you','👀']]},
+ {id:'mad',da:'Mad',th:'อาหาร',en:'Food',em:'🍞',w:[
+  ['Brød','ขนมปัง','Bread','🍞'],['Vand','น้ำ','Water','💧'],['Mælk','นม','Milk','🥛'],['Kaffe','กาแฟ','Coffee','☕'],
+  ['Te','ชา','Tea','🍵'],['Ris','ข้าว','Rice','🍚'],['Kylling','ไก่','Chicken','🍗'],['Fisk','ปลา','Fish','🐟'],
+  ['Æble','แอปเปิล','Apple','🍎'],['Æg','ไข่','Egg','🥚'],['Ost','ชีส','Cheese','🧀'],['Kartoffel','มันฝรั่ง','Potato','🥔']]},
+ {id:'fam',da:'Familie',th:'ครอบครัว',en:'Family',em:'👪',w:[
+  ['Mor','แม่','Mother','👩'],['Far','พ่อ','Father','👨'],['Søn','ลูกชาย','Son','👦'],['Datter','ลูกสาว','Daughter','👧'],
+  ['Bror','พี่ชาย / น้องชาย','Brother','🧑'],['Søster','พี่สาว / น้องสาว','Sister','👩‍🦰'],['Mand','สามี','Husband','🤵'],['Kone','ภรรยา','Wife','👰'],
+  ['Barnebarn','หลาน','Grandchild','👶'],['Ven','เพื่อน','Friend','🤝']]},
+ {id:'tal',da:'Tal',th:'ตัวเลข',en:'Numbers',em:'🔢',w:[
+  ['En','หนึ่ง','One','1'],['To','สอง','Two','2'],['Tre','สาม','Three','3'],['Fire','สี่','Four','4'],['Fem','ห้า','Five','5'],
+  ['Seks','หก','Six','6'],['Syv','เจ็ด','Seven','7'],['Otte','แปด','Eight','8'],['Ni','เก้า','Nine','9'],['Ti','สิบ','Ten','10']]},
+ {id:'far',da:'Farver',th:'สี',en:'Colours',em:'🎨',w:[
+  ['Rød','สีแดง','Red','#d7263d'],['Blå','สีน้ำเงิน','Blue','#1f5fbf'],['Grøn','สีเขียว','Green','#2e9e4f'],['Gul','สีเหลือง','Yellow','#f2c230'],
+  ['Sort','สีดำ','Black','#1a1a1a'],['Hvid','สีขาว','White','#ffffff'],['Brun','สีน้ำตาล','Brown','#7a4b2a'],['Lyserød','สีชมพู','Pink','#f29bb8']]},
+ {id:'kob',da:'Indkøb',th:'ซื้อของ',en:'Shopping',em:'🛒',w:[
+  ['Penge','เงิน','Money','💰'],['Pose','ถุง','Bag','🛍️'],['Billig','ถูก (ราคา)','Cheap','🏷️'],['Dyr','แพง','Expensive','💎'],
+  ['Åben','เปิด','Open','🔓'],['Lukket','ปิด','Closed','🔒'],['Toilet','ห้องน้ำ','Toilet','🚻'],['Bus','รถเมล์','Bus','🚌'],
+  ['Tog','รถไฟ','Train','🚆'],['Hvad koster det?','ราคาเท่าไร','How much is it?','❓']]},
+ {id:'saet',da:'Sætninger',th:'ประโยคง่ายๆ',en:'Useful sentences',em:'💬',w:[
+  ['Hvordan har du det?','คุณสบายดีไหม','How are you?','🙂'],['Jeg har det godt','ฉันสบายดี','I am fine','😊'],
+  ['Jeg hedder …','ฉันชื่อ …','My name is …','📛'],['Jeg kommer fra Thailand','ฉันมาจากประเทศไทย','I come from Thailand','🇹🇭'],
+  ['Jeg forstår ikke','ฉันไม่เข้าใจ','I don\'t understand','🤷'],['Tal langsomt, tak','พูดช้าๆ หน่อย','Speak slowly, please','🐢'],
+  ['Taler du engelsk?','คุณพูดภาษาอังกฤษได้ไหม','Do you speak English?','🗣️'],['Kan du hjælpe mig?','ช่วยฉันได้ไหม','Can you help me?','🆘'],
+  ['Hvor er toilettet?','ห้องน้ำอยู่ที่ไหน','Where is the toilet?','🚻'],['Jeg elsker dig','ฉันรักคุณ','I love you','❤️']]}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let best={};try{best=JSON.parse(localStorage.getItem('laerdansk')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('laerdansk',JSON.stringify(best))}catch(e){}};
+
+/* speech: recorded Danish voice (ElevenLabs), browser voice only as fallback */
+const audio=new Audio();
+const tts=(t,slow)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='da-DK';u.rate=slow?.55:.85;speechSynthesis.speak(u)}catch(e){}};
+const say=(w,slow)=>{const c=CATS.find(c=>c.w.includes(w));const i=c?c.w.indexOf(w):-1;
+  if(i<0)return tts(w[0],slow);
+  try{audio.pause();audio.src=`audio/${c.id}${i}.mp3`;audio.preservesPitch=true;audio.playbackRate=slow?.7:1;audio.defaultPlaybackRate=audio.playbackRate;
+    const p=audio.play();if(p&&p.catch)p.catch(()=>tts(w[0],slow))}catch(e){tts(w[0],slow)}};
+const picHTML=p=>p[0]==='#'?`<span class="sw" style="background:${p}"></span>`:/^\d+$/.test(p)?`<span class="num">${p}</span>`:esc(p);
+const starStr=n=>'★'.repeat(n)+`<i>${'★'.repeat(3-n)}</i>`;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let cat=null,view='home';
+function show(v){view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));
+  $('back').style.display=v==='home'?'none':'flex';
+  if(v==='home'){$('htitle').textContent='Lær dansk';$('hsub').textContent='เรียนภาษาเดนมาร์ก · Learn Danish'}
+  else{$('htitle').textContent=cat.da;$('hsub').textContent=cat.th+' · '+cat.en}
+  window.scrollTo(0,0)}
+
+function renderHome(){$('cats').innerHTML=CATS.map((c,i)=>`<button class="tile" data-i="${i}"><span class="em">${c.em}</span><b>${esc(c.da)}</b><span class="t th">${esc(c.th)}</span><span class="e">${esc(c.en)}</span><span class="stars">${starStr(best[c.id]||0)}</span></button>`).join('')}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;cat=CATS[+b.dataset.i];show('menu')});
+$('back').addEventListener('click',()=>{try{audio.pause()}catch(e){}if(view==='menu'||view==='done'){renderHome();show('home')}else show('menu')});
+
+/* learn */
+let li=0;
+function renderCard(){const w=cat.w[li];$('lpic').innerHTML=picHTML(w[3]);$('lda').textContent=w[0];$('lth').textContent=w[1];$('len').textContent=w[2];
+  $('ldots').textContent=(li+1)+' / '+cat.w.length;$('lprev').style.visibility=li?'visible':'hidden';
+  $('lnext').innerHTML=li===cat.w.length-1?'<span class="th">เล่นเกม</span> · Play':'<span class="th">ถัดไป</span> · Next'}
+$('goLearn').addEventListener('click',()=>{li=0;show('learn');renderCard();say(cat.w[0])});
+$('lsay').addEventListener('click',()=>say(cat.w[li]));
+$('lslow').addEventListener('click',()=>say(cat.w[li],1));
+$('lprev').addEventListener('click',()=>{if(li>0){li--;renderCard();say(cat.w[li])}});
+$('lnext').addEventListener('click',()=>{if(li<cat.w.length-1){li++;renderCard();say(cat.w[li])}else startQuiz()});
+
+/* quiz */
+const N=8;let qs=[],qi=0,score=0,cur=null;
+function startQuiz(){qs=shuffle(cat.w).slice(0,N).map((w,i)=>({w,type:i%2}));qi=0;score=0;show('quiz');renderQ()}
+$('goPlay').addEventListener('click',startQuiz);
+function renderQ(){cur=qs[qi];const w=cur.w;$('qbar').style.width=(qi/qs.length*100)+'%';$('fb').className='fb';
+  const opts=shuffle([w,...shuffle(cat.w.filter(x=>x!==w)).slice(0,3)]);
+  if(cur.type===0){ // see Danish, pick meaning
+    $('qpic').style.display='none';$('qda').textContent=w[0];$('qsay').style.display='flex';
+    $('qask').innerHTML='แปลว่าอะไร? · <span style="font-family:Nunito">What does it mean?</span>';
+    $('opts').innerHTML=opts.map(o=>`<button class="opt" data-a="${esc(o[0])}"><span class="oe">${picHTML(o[3]).replace('class="num"','class="num" style="font-size:38px"').replace(/width:120px|120px/g,'')}</span><span class="ot th">${esc(o[1])}</span><span class="oen">${esc(o[2])}</span></button>`).join('');
+    fixSmall();say(w);
+  }else{ // see picture + Thai, pick Danish
+    $('qpic').style.display='grid';$('qpic').innerHTML=picHTML(w[3]);$('qda').innerHTML=`<span class="th" style="font-size:.7em">${esc(w[1])}</span>`;$('qsay').style.display='none';
+    $('qask').innerHTML=esc(w[2])+' — ภาษาเดนมาร์กพูดว่าอย่างไร? · <span style="font-family:Nunito">Which is Danish?</span>';
+    $('opts').innerHTML=opts.map(o=>`<button class="opt" data-a="${esc(o[0])}"><span class="oda">${esc(o[0])}</span></button>`).join('');
+  }}
+function fixSmall(){document.querySelectorAll('#opts .sw').forEach(s=>{s.style.width='44px';s.style.height='44px';s.style.borderWidth='3px'})}
+$('qplay').addEventListener('click',()=>say(cur.w));
+$('qslow').addEventListener('click',()=>say(cur.w,1));
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const right=b.dataset.a===cur.w[0];if(right)score++;
+  document.querySelectorAll('#opts .opt').forEach(o=>{o.disabled=true;if(o.dataset.a===cur.w[0])o.classList.add('ok')});
+  if(!right)b.classList.add('no');
+  say(cur.w);
+  const fb=$('fb');fb.className='fb on '+(right?'good':'bad');
+  $('fbt').innerHTML=right?'<b class="th">ถูกต้อง!</b> Rigtigt! 🎉':`<span class="th">คำตอบคือ</span> · Answer:<br><b>${esc(cur.w[0])}</b> = <span class="th">${esc(cur.w[1])}</span>`;
+  $('fbn').focus({preventScroll:true});fb.scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('fbn').addEventListener('click',()=>{qi++;if(qi<qs.length)renderQ();else finish()});
+function finish(){const st=score>=qs.length?3:score>=qs.length*.75?2:score>=qs.length*.5?1:0;
+  if(st>(best[cat.id]||0)){best[cat.id]=st;save()}
+  $('dstars').innerHTML=starStr(st);$('dscore').textContent=score+' / '+qs.length;
+  const m=st===3?['เก่งมาก!','Fantastisk! Perfect!']:st>=1?['ดีมาก! ฝึกต่อไปนะ','Godt gået! Well done!']:['ไม่เป็นไร ลองอีกครั้งนะ','Prøv igen! Try again!'];
+  $('dmsg').textContent=m[0];$('dmsgen').textContent=m[1];$('qbar').style.width='100%';show('done')}
+$('dagain').addEventListener('click',startQuiz);
+$('dhome').addEventListener('click',()=>{renderHome();show('home')});
+
+renderHome();
+}
+</script>
+</body>
+</html>
