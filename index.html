@@ -41,6 +41,20 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
 .stars i,.done .big i{font-style:normal;color:var(--line)}
 .intro{margin:0 0 16px;color:var(--mute);font-size:16px}
 .note{background:var(--redsoft);border-radius:14px;padding:10px 14px;font-size:15px;margin-bottom:14px;display:none}
+.lessons{display:grid;gap:14px}
+.les{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 2px 0 var(--line),0 8px 22px rgba(80,40,20,.07)}
+.les.lock{opacity:.55}
+.les h3{margin:0;font:800 22px/1.2 "Nunito","Noto Sans Thai",sans-serif;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.les h3 svg{width:22px;height:22px;flex:none}
+.les h3 .stars{margin:0 0 0 auto;font-size:20px}
+.les .wl{color:var(--mute);font-size:16px;margin:4px 0 12px}
+.les .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.les .row button{height:60px;border-radius:18px;font-weight:800;font-size:17px;background:var(--redsoft);color:var(--red);display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.15;text-align:center}
+.les .row button.go{background:var(--red);color:#fff}
+.les .row button:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
+.les .row svg{width:22px;height:22px;flex:none}
+.les .hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.les.rev{border:3px dashed var(--line)}
 .big2{display:grid;gap:14px}
 .bbtn{display:flex;align-items:center;gap:16px;padding:20px;border-radius:22px;background:var(--card);box-shadow:0 2px 0 var(--line),0 8px 22px rgba(80,40,20,.07);text-align:left;min-height:96px}
 .bbtn .ic{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--redsoft);color:var(--red)}
@@ -98,10 +112,8 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
   </section>
 
   <section class="view" id="menu">
-    <div class="big2">
-      <button class="bbtn" id="goLearn"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a3 3 0 0 0-1 .2"/><path d="M20 5v13h-7"/></svg></span><span><b class="th">เรียนคำศัพท์</b><span>Learn the words</span></span></button>
-      <button class="bbtn play" id="goPlay"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span><b class="th">เล่นเกม</b><span>Play the game</span></span></button>
-    </div>
+    <p class="intro th">เรียนทีละบท: ฟังคำศัพท์ก่อน แล้วค่อยเล่นเกม<br><span style="font-family:Nunito">One lesson at a time: listen first, then play.</span></p>
+    <div class="lessons" id="lessons"></div>
   </section>
 
   <section class="view" id="learn">
@@ -137,7 +149,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
       <p class="th" id="dmsg" style="font-size:22px;margin:4px 0 0"></p>
       <p id="dmsgen" style="color:var(--mute);margin:0"></p>
     </div>
-    <div class="nav"><button id="dhome"><span class="th">หน้าแรก</span> · Home</button><button class="go" id="dagain"><span class="th">เล่นอีกครั้ง</span> · Again</button></div>
+    <div class="nav"><button id="dhome"><span class="th">บทเรียน</span> · Lessons</button><button class="go" id="dagain"><span class="th">เล่นอีกครั้ง</span> · Again</button></div>
   </section>
 </main>
 
@@ -175,8 +187,6 @@ const CATS=[
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let best={};try{best=JSON.parse(localStorage.getItem('laerdansk')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('laerdansk',JSON.stringify(best))}catch(e){}};
 
 /* speech: recorded Danish voice (ElevenLabs), browser voice only as fallback */
 const audio=new Audio();
@@ -189,45 +199,76 @@ const picHTML=p=>p[0]==='#'?`<span class="sw" style="background:${p}"></span>`:/
 const starStr=n=>'★'.repeat(n)+`<i>${'★'.repeat(3-n)}</i>`;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-let cat=null,view='home';
-function show(v){view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));
+let cat=null,view='home',les=null;
+const K='laerdansk2';let st={best:{},learned:{}};
+try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&o.best&&o.learned)st=o}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+/* split a topic into small lessons of 4-5 words */
+const lessonsOf=c=>{const n=c.w.length,k=Math.ceil(n/5),z=Math.ceil(n/k),out=[];for(let i=0;i<n;i+=z)out.push(c.w.slice(i,i+z));return out};
+const key=(c,i)=>c.id+'-'+i;
+const learned=(c,i)=>!!st.learned[key(c,i)];
+const catStars=c=>{const L=lessonsOf(c);return Math.min(...L.map((_,i)=>st.best[key(c,i)]||0))};
+
+function show(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
   $('back').style.display=v==='home'?'none':'flex';
   if(v==='home'){$('htitle').textContent='Lær dansk';$('hsub').textContent='เรียนภาษาเดนมาร์ก · Learn Danish'}
-  else{$('htitle').textContent=cat.da;$('hsub').textContent=cat.th+' · '+cat.en}
+  else{$('htitle').textContent=cat.da;$('hsub').textContent=cat.th+' · '+cat.en+(les&&v!=='menu'?(les.i<0?' · ทบทวน Review':' · บทที่ '+(les.i+1)+' Lesson '+(les.i+1)):'')}
   window.scrollTo(0,0)}
 
-function renderHome(){$('cats').innerHTML=CATS.map((c,i)=>`<button class="tile" data-i="${i}"><span class="em">${c.em}</span><b>${esc(c.da)}</b><span class="t th">${esc(c.th)}</span><span class="e">${esc(c.en)}</span><span class="stars">${starStr(best[c.id]||0)}</span></button>`).join('')}
-$('cats').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;cat=CATS[+b.dataset.i];show('menu')});
-$('back').addEventListener('click',()=>{try{audio.pause()}catch(e){}if(view==='menu'||view==='done'){renderHome();show('home')}else show('menu')});
+function renderHome(){$('cats').innerHTML=CATS.map((c,i)=>{const L=lessonsOf(c),done=L.filter((_,j)=>learned(c,j)).length;
+  return `<button class="tile" data-i="${i}"><span class="em">${c.em}</span><b>${esc(c.da)}</b><span class="t th">${esc(c.th)}</span><span class="e">${esc(c.en)}</span><span class="e th">${done} / ${L.length} บท · lessons</span><span class="stars">${starStr(catStars(c))}</span></button>`}).join('')}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;cat=CATS[+b.dataset.i];les=null;renderMenu();show('menu')});
 
-/* learn */
+const icoL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>';
+const icoP='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const icoK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function renderMenu(){const L=lessonsOf(cat);let h=L.map((ws,i)=>{const open=i===0||learned(cat,i-1),ok=learned(cat,i);
+  return `<div class="les${open?'':' lock'}"><h3>${open?'':icoK}<span class="th">บทที่ ${i+1}</span> · Lesson ${i+1}<span class="stars">${starStr(st.best[key(cat,i)]||0)}</span></h3>
+  <div class="wl">${ws.map(w=>esc(w[0])).join(' · ')}</div>
+  <div class="row"><button class="${ok?'':'go'}" data-learn="${i}" ${open?'':'disabled'}>${icoL}<span><span class="th">ฟังและเรียน</span><br>Listen &amp; learn</span></button>
+  <button class="${ok?'go':''}" data-play="${i}" ${ok?'':'disabled'}>${ok?icoP:icoK}<span><span class="th">เล่นเกม</span><br>Play</span></button></div>
+  ${open&&!ok?'<p class="hint th">ฟังคำศัพท์ทุกคำก่อน แล้วเกมจะเปิด · <span style="font-family:Nunito">Listen to all words first to open the game.</span></p>':''}
+  ${!open?'<p class="hint th">เรียนบทก่อนหน้าให้จบก่อน · <span style="font-family:Nunito">Finish the lesson before first.</span></p>':''}</div>`}).join('');
+  if(L.length>1){const all=L.every((_,i)=>learned(cat,i));
+    h+=`<div class="les rev${all?'':' lock'}"><h3>${all?'':icoK}<span class="th">ทบทวนทั้งหมด</span> · Review all<span class="stars">${starStr(st.best[key(cat,'all')]||0)}</span></h3>
+    <div class="wl th">ทุกคำในหัวข้อนี้ · <span style="font-family:Nunito">All words in this topic</span></div>
+    <div class="row" style="grid-template-columns:1fr"><button class="${all?'go':''}" data-play="all" ${all?'':'disabled'}>${all?icoP:icoK}<span><span class="th">เล่นเกมทบทวน</span> · Play review</span></button></div></div>`}
+  $('lessons').innerHTML=h}
+$('lessons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.learn!=null){const i=+b.dataset.learn;les={i,w:lessonsOf(cat)[i]};startLearn()}
+  else if(b.dataset.play==='all'){les={i:-1,w:cat.w};startQuiz()}
+  else{const i=+b.dataset.play;les={i,w:lessonsOf(cat)[i]};startQuiz()}});
+$('back').addEventListener('click',()=>{try{audio.pause()}catch(e){}if(view==='menu'){renderHome();show('home')}else{renderMenu();les=null;show('menu')}});
+
+/* learn: every word is heard before it can appear in a game */
 let li=0;
-function renderCard(){const w=cat.w[li];$('lpic').innerHTML=picHTML(w[3]);$('lda').textContent=w[0];$('lth').textContent=w[1];$('len').textContent=w[2];
-  $('ldots').textContent=(li+1)+' / '+cat.w.length;$('lprev').style.visibility=li?'visible':'hidden';
-  $('lnext').innerHTML=li===cat.w.length-1?'<span class="th">เล่นเกม</span> · Play':'<span class="th">ถัดไป</span> · Next'}
-$('goLearn').addEventListener('click',()=>{li=0;show('learn');renderCard();say(cat.w[0])});
-$('lsay').addEventListener('click',()=>say(cat.w[li]));
-$('lslow').addEventListener('click',()=>say(cat.w[li],1));
-$('lprev').addEventListener('click',()=>{if(li>0){li--;renderCard();say(cat.w[li])}});
-$('lnext').addEventListener('click',()=>{if(li<cat.w.length-1){li++;renderCard();say(cat.w[li])}else startQuiz()});
+function startLearn(){li=0;show('learn');renderCard();say(les.w[0])}
+function renderCard(){const w=les.w[li],last=li===les.w.length-1;$('lpic').innerHTML=picHTML(w[3]);$('lda').textContent=w[0];$('lth').textContent=w[1];$('len').textContent=w[2];
+  $('ldots').textContent=(li+1)+' / '+les.w.length;$('lprev').style.visibility=li?'visible':'hidden';
+  $('lnext').innerHTML=last?'<span class="th">เล่นเกม</span> · Play':'<span class="th">ถัดไป</span> · Next'}
+$('lsay').addEventListener('click',()=>say(les.w[li]));
+$('lslow').addEventListener('click',()=>say(les.w[li],1));
+$('lprev').addEventListener('click',()=>{if(li>0){li--;renderCard();say(les.w[li])}});
+$('lnext').addEventListener('click',()=>{if(li<les.w.length-1){li++;renderCard();say(les.w[li])}else{st.learned[key(cat,les.i)]=true;save();startQuiz()}});
 
-/* quiz */
-const N=8;let qs=[],qi=0,score=0,cur=null;
-function startQuiz(){qs=shuffle(cat.w).slice(0,N).map((w,i)=>({w,type:i%2}));qi=0;score=0;show('quiz');renderQ()}
-$('goPlay').addEventListener('click',startQuiz);
+/* quiz: only words from this lesson. First listen and pick the meaning, then pick the Danish word */
+let qs=[],qi=0,score=0,cur=null;
+function startQuiz(){const pool=les.i<0?shuffle(les.w).slice(0,10):les.w;
+  qs=les.i<0?pool.map((w,i)=>({w,type:i%2})):[...shuffle(pool).map(w=>({w,type:0})),...shuffle(pool).map(w=>({w,type:1}))];
+  qi=0;score=0;show('quiz');renderQ()}
 function renderQ(){cur=qs[qi];const w=cur.w;$('qbar').style.width=(qi/qs.length*100)+'%';$('fb').className='fb';
-  const opts=shuffle([w,...shuffle(cat.w.filter(x=>x!==w)).slice(0,3)]);
-  if(cur.type===0){ // see Danish, pick meaning
+  const opts=shuffle([w,...shuffle(les.w.filter(x=>x!==w)).slice(0,3)]);
+  if(cur.type===0){
     $('qpic').style.display='none';$('qda').textContent=w[0];$('qsay').style.display='flex';
-    $('qask').innerHTML='แปลว่าอะไร? · <span style="font-family:Nunito">What does it mean?</span>';
-    $('opts').innerHTML=opts.map(o=>`<button class="opt" data-a="${esc(o[0])}"><span class="oe">${picHTML(o[3]).replace('class="num"','class="num" style="font-size:38px"').replace(/width:120px|120px/g,'')}</span><span class="ot th">${esc(o[1])}</span><span class="oen">${esc(o[2])}</span></button>`).join('');
+    $('qask').innerHTML='ฟังแล้วเลือกความหมาย · <span style="font-family:Nunito">Listen and choose the meaning</span>';
+    $('opts').innerHTML=opts.map(o=>`<button class="opt" data-a="${esc(o[0])}"><span class="oe">${picHTML(o[3]).replace('class="num"','class="num" style="font-size:38px"')}</span><span class="ot th">${esc(o[1])}</span><span class="oen">${esc(o[2])}</span></button>`).join('');
     fixSmall();say(w);
-  }else{ // see picture + Thai, pick Danish
+  }else{
     $('qpic').style.display='grid';$('qpic').innerHTML=picHTML(w[3]);$('qda').innerHTML=`<span class="th" style="font-size:.7em">${esc(w[1])}</span>`;$('qsay').style.display='none';
     $('qask').innerHTML=esc(w[2])+' — ภาษาเดนมาร์กพูดว่าอย่างไร? · <span style="font-family:Nunito">Which is Danish?</span>';
     $('opts').innerHTML=opts.map(o=>`<button class="opt" data-a="${esc(o[0])}"><span class="oda">${esc(o[0])}</span></button>`).join('');
   }}
-function fixSmall(){document.querySelectorAll('#opts .sw').forEach(s=>{s.style.width='44px';s.style.height='44px';s.style.borderWidth='3px'})}
+function fixSmall(){document.querySelectorAll('#opts .sw').forEach(x=>{x.style.width='44px';x.style.height='44px';x.style.borderWidth='3px'})}
 $('qplay').addEventListener('click',()=>say(cur.w));
 $('qslow').addEventListener('click',()=>say(cur.w,1));
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;
@@ -239,14 +280,13 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b
   $('fbt').innerHTML=right?'<b class="th">ถูกต้อง!</b> Rigtigt! 🎉':`<span class="th">คำตอบคือ</span> · Answer:<br><b>${esc(cur.w[0])}</b> = <span class="th">${esc(cur.w[1])}</span>`;
   $('fbn').focus({preventScroll:true});fb.scrollIntoView({block:'nearest',behavior:'smooth'})});
 $('fbn').addEventListener('click',()=>{qi++;if(qi<qs.length)renderQ();else finish()});
-function finish(){const st=score>=qs.length?3:score>=qs.length*.75?2:score>=qs.length*.5?1:0;
-  if(st>(best[cat.id]||0)){best[cat.id]=st;save()}
-  $('dstars').innerHTML=starStr(st);$('dscore').textContent=score+' / '+qs.length;
-  const m=st===3?['เก่งมาก!','Fantastisk! Perfect!']:st>=1?['ดีมาก! ฝึกต่อไปนะ','Godt gået! Well done!']:['ไม่เป็นไร ลองอีกครั้งนะ','Prøv igen! Try again!'];
+function finish(){const n=qs.length,s3=score>=n?3:score>=n*.75?2:score>=n*.5?1:0,k=key(cat,les.i<0?'all':les.i);
+  if(s3>(st.best[k]||0)){st.best[k]=s3;save()}
+  $('dstars').innerHTML=starStr(s3);$('dscore').textContent=score+' / '+n;
+  const m=s3===3?['เก่งมาก!','Fantastisk! Perfect!']:s3>=1?['ดีมาก! ฝึกต่อไปนะ','Godt gået! Well done!']:['ไม่เป็นไร ฟังอีกครั้งแล้วลองใหม่นะ','Prøv igen! Listen again and try again.'];
   $('dmsg').textContent=m[0];$('dmsgen').textContent=m[1];$('qbar').style.width='100%';show('done')}
 $('dagain').addEventListener('click',startQuiz);
-$('dhome').addEventListener('click',()=>{renderHome();show('home')});
-
+$('dhome').addEventListener('click',()=>{renderMenu();les=null;show('menu')});
 renderHome();
 }
 </script>
