@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lær dansk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -41,6 +45,8 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
 .stars i,.done .big i{font-style:normal;color:var(--line)}
 .intro{margin:0 0 16px;color:var(--mute);font-size:16px}
 .note{background:var(--redsoft);border-radius:14px;padding:10px 14px;font-size:15px;margin-bottom:14px;display:none}
+.install{display:block;width:100%;height:64px;margin-bottom:16px;border-radius:20px;background:#1f8a4c;color:#fff;font-weight:800;font-size:19px}
+.install[hidden]{display:none}
 .lessons{display:grid;gap:14px}
 .les{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 2px 0 var(--line),0 8px 22px rgba(80,40,20,.07)}
 .les.lock{opacity:.55}
@@ -107,6 +113,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
 <main>
 
   <section class="view on" id="home">
+    <button class="install th" id="install" hidden>ติดตั้งแอปลงโทรศัพท์ · <span style="font-family:Nunito">Install app</span></button>
     <p class="intro th">เลือกหัวข้อ · Choose a topic</p>
     <div class="grid" id="cats"></div>
   </section>
@@ -288,6 +295,12 @@ function finish(){const n=qs.length,s3=score>=n?3:score>=n*.75?2:score>=n*.5?1:0
 $('dagain').addEventListener('click',startQuiz);
 $('dhome').addEventListener('click',()=>{renderMenu();les=null;show('menu')});
 renderHome();
+/* app: offline + install button */
+let dp=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('install').hidden=false});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true});
+$('install').addEventListener('click',async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$('install').hidden=true});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
 </body>
