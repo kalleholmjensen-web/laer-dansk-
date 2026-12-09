@@ -353,15 +353,23 @@ function listen(w,btn,box,done){
   rec=new SR();rec.lang='th-TH';rec.interimResults=false;rec.maxAlternatives=5;
   let best={s:0,t:''};btn.classList.add('on');box.className='res on';box.innerHTML='Lytter … sig <b class="th">'+esc(w[0])+'</b>';
   rec.onresult=e=>{for(const a of e.results[0]){const v=sim(a.transcript,w);if(v>best.s||!best.t)best={s:Math.max(v,best.s),t:v>=best.s?a.transcript:best.t}}};
-  rec.onerror=e=>{btn.classList.remove('on');box.className='res on bad';
-    box.innerHTML=e.error==='not-allowed'||e.error==='service-not-allowed'?'Giv appen lov til at bruge mikrofonen (tryk på hængelåsen ved adressen i Chrome).':e.error==='no-speech'?'Jeg hørte ikke noget. Prøv igen, lidt tættere på telefonen.':'Det virkede ikke. Prøv igen.'};
-  rec.onend=()=>{btn.classList.remove('on');rec=null;if(box.classList.contains('bad')&&!best.t)return;if(!best.t&&!box.classList.contains('bad')){box.className='res on bad';box.innerHTML='Jeg hørte ikke noget. Prøv igen.';return}
+  let err='';
+  const MSG={'no-speech':'Jeg hørte ikke noget. Tryk, vent et øjeblik, og sig så ordet tydeligt tæt på telefonen.',
+    'audio-capture':'Telefonen kunne ikke bruge mikrofonen. Har du Bluetooth-høretelefoner på? Sluk Bluetooth, og prøv igen.',
+    'not-allowed':'Mikrofonen er blokeret for siden. I Chrome: ⋮ → Indstillinger → Indstillinger for websites → Mikrofon → tillad denne side.',
+    'service-not-allowed':'Telefonens talegenkendelse er slået fra. Åbn Google-appen → Indstillinger → Stemme, og slå den til.',
+    'language-not-supported':'Telefonen kan ikke genkende thai endnu. Åbn Indstillinger → Google → Stemme (eller "Talegenkendelse") → Sprog, og tilføj ภาษาไทย / Thai.',
+    'network':'Talegenkendelsen kræver internet. Tjek din forbindelse, og prøv igen.'};
+  rec.onerror=e=>{err=e.error||'ukendt';btn.classList.remove('on');box.className='res on bad';
+    box.innerHTML=(MSG[err]||'Det virkede ikke. Prøv igen.')+'<div class="heard">Fejlkode: '+esc(err)+'</div>'};
+  rec.onend=()=>{btn.classList.remove('on');rec=null;if(err)return;if(!best.t){box.className='res on bad';box.innerHTML=MSG['no-speech']+'<div class="heard">Fejlkode: intet resultat</div>';return}
     const s=best.s,pct=Math.round(s*100),heard=`<div class="heard">Jeg hørte: <span class="th">${esc(best.t)}</span></div>`;
     if(s>=.85){box.className='res on good';box.innerHTML='<b>Rigtig godt!</b> ('+pct+'%) เก่งมาก'+heard}
     else if(s>=.55){box.className='res on mid';box.innerHTML='<b>Næsten!</b> ('+pct+'%) Lyt igen, og læg mærke til tonen.'+heard}
     else{box.className='res on bad';box.innerHTML='<b>Prøv igen</b> ('+pct+'%) Lyt langsomt, og sig det med.'+heard}
     if(done)done(s)};
-  try{rec.start()}catch(e){btn.classList.remove('on')}}
+  rec.onstart=()=>{box.innerHTML='🎤 Tal nu … sig <b class="th">'+esc(w[0])+'</b>'};
+  setTimeout(()=>{try{rec.start()}catch(e){btn.classList.remove('on');box.className='res on bad';box.innerHTML='Kunne ikke starte mikrofonen: '+esc(e.message||e)}},250)}
 $('lmic').addEventListener('click',()=>listen(les.ws[li],$('lmic'),$('lres')));
 
 /* speak lesson */
