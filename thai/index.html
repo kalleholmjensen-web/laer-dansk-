@@ -74,6 +74,12 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
 .say{display:flex;gap:10px;justify-content:center;margin:12px 0 6px}
 .sp{display:flex;align-items:center;gap:8px;height:56px;padding:0 20px;border-radius:30px;background:var(--blue);color:#fff;font-weight:800}
 .sp.slow{background:var(--soft);color:light-dark(var(--blue),#fff)}.sp svg{width:24px;height:24px}
+.sp.mic{background:var(--red)}.sp.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.res{margin:12px 0 0;border-radius:18px;padding:12px 14px;font-size:17px;line-height:1.35;display:none;text-align:left}
+.res.on{display:block}.res.good{background:var(--oksoft)}.res.mid{background:light-dark(#fff3d6,#3d3315)}.res.bad{background:var(--bad)}
+.res b{font-size:20px}.res .heard{color:var(--mute);font-size:15px}
+.row3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .nav{display:flex;gap:12px;margin-top:18px}
 .nav button{flex:1;height:62px;border-radius:20px;background:var(--card);box-shadow:0 2px 0 var(--line);font-weight:800;font-size:17px}
 .nav .go{background:var(--red);color:#fff;box-shadow:none}
@@ -133,6 +139,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
       <div class="thai" id="lthai"></div>
       <div class="rom" id="lrom"></div>
       <div class="say"><button class="sp" id="lsay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Lyt</button><button class="sp slow" id="lslow">Langsomt</button></div>
+      <div class="say"><button class="sp mic" id="lmic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Sig det selv</button></div><div class="res" id="lres"></div>
       <div class="da" id="lda"></div><div class="note" id="lnote"></div>
     </div>
     <div class="nav"><button id="lprev">Tilbage</button><button class="go" id="lnext">Næste</button></div>
@@ -149,6 +156,19 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
     </div>
     <div class="opts" id="opts"></div>
     <div class="fb" id="fb"><p id="fbt"></p><button id="fbn">Videre ›</button></div>
+  </section>
+
+  <section class="view" id="speak">
+    <div class="bar"><div id="kbar"></div></div>
+    <div class="card">
+      <div class="pic" id="kpic"></div>
+      <div class="da" id="kda" style="font-size:24px"></div>
+      <div class="thai" id="kthai"></div><div class="rom" id="krom"></div>
+      <div class="say"><button class="sp" id="kplay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/></svg>Lyt</button><button class="sp mic" id="kmic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Sig det</button></div>
+      <div class="res" id="kres"></div>
+    </div>
+    <div class="nav"><button id="kskip">Spring over</button><button class="go" id="knext" disabled>Næste</button></div>
+    <p class="hint" style="text-align:center">Tryk "Sig det", og sig ordet tydeligt. Lyt først, hvis du er i tvivl.</p>
   </section>
 
   <section class="view" id="done">
@@ -253,14 +273,15 @@ $('units').addEventListener('click',e=>{const b=e.target.closest('.unit');if(!b|
 $('romTog').addEventListener('change',e=>{st.rom=e.target.checked;save()});
 
 const icoL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>';
+const icoM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const icoP='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const icoK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function renderMenu(){const L=lessonsOf(unit);$('utip').innerHTML=unit.tip;
   let h=L.map(l=>{const open=l.j===0||learned(unit,l.j-1),ok=learned(unit,l.j);
     return `<div class="les${open?'':' lock'}"><h3>${open?'':icoK}Lektion ${l.j+1}<span class="stars">${starStr(st.best[key(unit,l.j)]||0)}</span></h3>
     <div class="wl"><span class="th">${l.ws.map(w=>esc(w[0])).join(' · ')}</span></div>
-    <div class="row"><button class="${ok?'':'go'}" data-learn="${l.j}" ${open?'':'disabled'}>${icoL}Lyt og lær</button>
-    <button class="${ok?'go':''}" data-play="${l.j}" ${ok?'':'disabled'}>${ok?icoP:icoK}Spil</button></div>
+    <div class="row${canSpeak(unit)?' row3':''}"><button class="${ok?'':'go'}" data-learn="${l.j}" ${open?'':'disabled'}>${icoL}Lyt og lær</button>
+    <button class="${ok?'go':''}" data-play="${l.j}" ${ok?'':'disabled'}>${ok?icoP:icoK}Spil</button>${canSpeak(unit)?`<button class="${ok?'go':''}" data-speak="${l.j}" ${ok?'':'disabled'}>${ok?icoM:icoK}Sig det</button>`:''}</div>
     ${open&&!ok?'<p class="hint">Lyt til alle ord først – så åbner spillet.</p>':''}${!open?'<p class="hint">Lær lektionen før først.</p>':''}</div>`}).join('');
   if(L.length>1){const all=unitDone(unit);
     h+=`<div class="les${all?'':' lock'}" style="border:3px dashed var(--line)"><h3>${all?'':icoK}Gentag hele kapitlet<span class="stars">${starStr(st.best[key(unit,'all')]||0)}</span></h3>
@@ -268,6 +289,7 @@ function renderMenu(){const L=lessonsOf(unit);$('utip').innerHTML=unit.tip;
   $('lessons').innerHTML=h}
 $('lessons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const L=lessonsOf(unit);
   if(b.dataset.learn!=null){les=L[+b.dataset.learn];startLearn()}
+  else if(b.dataset.speak!=null){les=L[+b.dataset.speak];startSpeak()}
   else if(b.dataset.play==='all'){les={j:-1,ws:unit.w};startQuiz()}
   else{les=L[+b.dataset.play];startQuiz()}});
 $('back').addEventListener('click',()=>{try{audio.pause()}catch(e){}if(view==='menu'){renderHome();show('home')}else{renderMenu();show('menu')}});
@@ -275,7 +297,7 @@ $('back').addEventListener('click',()=>{try{audio.pause()}catch(e){}if(view==='m
 /* learn */
 let li=0;
 function startLearn(){li=0;show('learn');renderCard();sayW(les.ws[0])}
-function renderCard(){const w=les.ws[li];$('lpic').innerHTML=picHTML(w[3]);$('lthai').textContent=w[0];$('lrom').textContent=w[1];$('lda').textContent=w[2];$('lnote').textContent=w[4]||'';
+function renderCard(){const w=les.ws[li];$('lres').className='res';$('lmic').parentNode.style.display=canSpeak(unit)?'flex':'none';$('lpic').innerHTML=picHTML(w[3]);$('lthai').textContent=w[0];$('lrom').textContent=w[1];$('lda').textContent=w[2];$('lnote').textContent=w[4]||'';
   $('ldots').textContent=(li+1)+' / '+les.ws.length;$('lprev').style.visibility=li?'visible':'hidden';$('lnext').textContent=li===les.ws.length-1?'Spil':'Næste'}
 $('lsay').addEventListener('click',()=>sayW(les.ws[li]));$('lslow').addEventListener('click',()=>sayW(les.ws[li],1));
 $('lprev').addEventListener('click',()=>{if(li>0){li--;renderCard();sayW(les.ws[li])}});
@@ -310,8 +332,50 @@ function finish(){const n=qs.length,s3=score>=n?3:score>=n*.75?2:score>=n*.5?1:0
   $('dstars').innerHTML=starStr(s3);$('dscore').textContent=score+' / '+n;
   $('dmsg').textContent=s3===3?'Perfekt! เก่งมาก (gèng mâak) – meget dygtigt!':s3>=1?'Godt gået! Spil igen for at få flere stjerner.':'Lyt til ordene igen, og prøv så en gang til.';
   $('qbar').style.width='100%';show('done')}
-$('dagain').addEventListener('click',startQuiz);
+$('dagain').addEventListener('click',()=>qs.length?startQuiz():startSpeak());
 $('dhome').addEventListener('click',()=>{renderMenu();show('menu')});
+
+
+/* pronunciation check: Chrome's Thai speech recognition hears you, we compare with the target */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const canSpeak=u=>!!SR&&u.id!=='abc'&&u.id!=='voc';
+const norm=t=>String(t).replace(/[\s.,!?…'"’]/g,'').replace(/(ครับ|ค่ะ|คะ)$/,'');
+const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
+const sim=(heard,w)=>{const t=norm(w[0]),h=norm(heard);if(!h)return 0;
+  if(/^\d+$/.test(w[3])&&h.replace(/[^0-9]/g,'')===w[3])return 1;
+  return Math.max(0,1-lev(t,h)/Math.max(t.length,h.length))};
+let rec=null;
+function listen(w,btn,box,done){
+  if(!SR){box.className='res on bad';box.innerHTML='Din browser kan ikke lytte. Brug Chrome på din telefon.';return}
+  if(rec){try{rec.abort()}catch(e){}rec=null}
+  try{audio.pause()}catch(e){}
+  rec=new SR();rec.lang='th-TH';rec.interimResults=false;rec.maxAlternatives=5;
+  let best={s:0,t:''};btn.classList.add('on');box.className='res on';box.innerHTML='Lytter … sig <b class="th">'+esc(w[0])+'</b>';
+  rec.onresult=e=>{for(const a of e.results[0]){const v=sim(a.transcript,w);if(v>best.s||!best.t)best={s:Math.max(v,best.s),t:v>=best.s?a.transcript:best.t}}};
+  rec.onerror=e=>{btn.classList.remove('on');box.className='res on bad';
+    box.innerHTML=e.error==='not-allowed'||e.error==='service-not-allowed'?'Giv appen lov til at bruge mikrofonen (tryk på hængelåsen ved adressen i Chrome).':e.error==='no-speech'?'Jeg hørte ikke noget. Prøv igen, lidt tættere på telefonen.':'Det virkede ikke. Prøv igen.'};
+  rec.onend=()=>{btn.classList.remove('on');rec=null;if(box.classList.contains('bad')&&!best.t)return;if(!best.t&&!box.classList.contains('bad')){box.className='res on bad';box.innerHTML='Jeg hørte ikke noget. Prøv igen.';return}
+    const s=best.s,pct=Math.round(s*100),heard=`<div class="heard">Jeg hørte: <span class="th">${esc(best.t)}</span></div>`;
+    if(s>=.85){box.className='res on good';box.innerHTML='<b>Rigtig godt!</b> ('+pct+'%) เก่งมาก'+heard}
+    else if(s>=.55){box.className='res on mid';box.innerHTML='<b>Næsten!</b> ('+pct+'%) Lyt igen, og læg mærke til tonen.'+heard}
+    else{box.className='res on bad';box.innerHTML='<b>Prøv igen</b> ('+pct+'%) Lyt langsomt, og sig det med.'+heard}
+    if(done)done(s)};
+  try{rec.start()}catch(e){btn.classList.remove('on')}}
+$('lmic').addEventListener('click',()=>listen(les.ws[li],$('lmic'),$('lres')));
+
+/* speak lesson */
+let ks=[],ki=0,kscore=0,kbest=0;
+function startSpeak(){ks=shuffle(les.ws);ki=0;kscore=0;show('speak');renderK()}
+function renderK(){const w=ks[ki];kbest=0;$('kbar').style.width=(ki/ks.length*100)+'%';$('kpic').innerHTML=picHTML(w[3]);$('kda').textContent=w[2];$('kthai').textContent=w[0];$('krom').textContent=st.rom?w[1]:'';
+  $('kres').className='res';$('knext').disabled=true;$('knext').textContent=ki===ks.length-1?'Færdig':'Næste'}
+$('kplay').addEventListener('click',()=>sayW(ks[ki]));
+$('kmic').addEventListener('click',()=>listen(ks[ki],$('kmic'),$('kres'),s=>{kbest=Math.max(kbest,s);$('knext').disabled=false}));
+const kgo=()=>{if(kbest>=.85)kscore++;ki++;if(ki<ks.length)renderK();else{const n=ks.length,s3=kscore>=n?3:kscore>=n*.6?2:kscore>=1?1:0,k=key(unit,'say'+les.j);
+  if(s3>(st.best[k]||0))st.best[k]=s3;practiced();$('dstars').innerHTML=starStr(s3);$('dscore').textContent=kscore+' / '+n+' udtalt rigtigt';
+  $('dmsg').textContent=s3===3?'Flot udtale! Thailændere vil forstå dig.':'Godt øvet! Lyt til de svære ord igen, og prøv en gang til.';
+  qs=[];show('done')}};
+$('knext').addEventListener('click',kgo);$('kskip').addEventListener('click',()=>{kbest=0;kgo()});
 
 renderHome();
 let dp=null;
