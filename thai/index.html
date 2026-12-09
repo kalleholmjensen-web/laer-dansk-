@@ -360,6 +360,11 @@ function listen(w,btn,box,done){
     'service-not-allowed':'Telefonens talegenkendelse er slået fra. Åbn Google-appen → Indstillinger → Stemme, og slå den til.',
     'language-not-supported':'Telefonen kan ikke genkende thai endnu. Åbn Indstillinger → Google → Stemme (eller "Talegenkendelse") → Sprog, og tilføj ภาษาไทย / Thai.',
     'network':'Talegenkendelsen kræver internet. Tjek din forbindelse, og prøv igen.'};
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))Object.assign(MSG,{
+    'not-allowed':'Mikrofonen er blokeret. Gå til Indstillinger → Apps → Safari → Mikrofon → vælg "Tillad". Tjek også Indstillinger → Anonymitet & sikkerhed → Mikrofon.',
+    'service-not-allowed':'Diktering er slået fra. Gå til Indstillinger → Generelt → Tastatur → slå "Aktivér diktering" til. Åbn siden i Safari, ikke som app fra hjemmeskærmen.',
+    'language-not-supported':'iPhonen kan ikke diktere på thai endnu. Gå til Indstillinger → Generelt → Tastatur → Tastaturer → Tilføj nyt tastatur → Thai. Slå derefter "Aktivér diktering" til.',
+    'audio-capture':'iPhonen kunne ikke bruge mikrofonen. Sluk evt. Bluetooth-høretelefoner, og luk andre apps, der bruger mikrofonen.'});
   rec.onerror=e=>{err=e.error||'ukendt';btn.classList.remove('on');box.className='res on bad';
     box.innerHTML=(MSG[err]||'Det virkede ikke. Prøv igen.')+'<div class="heard">Fejlkode: '+esc(err)+'</div>'};
   rec.onend=()=>{btn.classList.remove('on');rec=null;if(err)return;if(!best.t){box.className='res on bad';box.innerHTML=MSG['no-speech']+'<div class="heard">Fejlkode: intet resultat</div>';return}

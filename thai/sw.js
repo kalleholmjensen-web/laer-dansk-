@@ -1,4 +1,4 @@
-const CACHE='laer-thai-v3';
+const CACHE='laer-thai-v4';
 const FILES=["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/mask-512.png", "audio/hej0.mp3", "audio/hej1.mp3", "audio/hej2.mp3", "audio/hej3.mp3", "audio/hej4.mp3", "audio/hej5.mp3", "audio/hej6.mp3", "audio/hej7.mp3", "audio/hej8.mp3", "audio/hej9.mp3", "audio/ton0.mp3", "audio/ton1.mp3", "audio/ton2.mp3", "audio/ton3.mp3", "audio/ton4.mp3", "audio/ton5.mp3", "audio/ton6.mp3", "audio/ton7.mp3"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.startsWith('laer-thai')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
