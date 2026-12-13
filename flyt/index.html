@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flyttekassen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4d3a">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, encouraging older sibling helping a young person save up to move out.
+   IDEA: a moving box (flyttekasse) that fills up as you save.
+   COLOUR and TYPE: forest green #1f4d3a + cardboard #c8935a on warm paper. Nunito.
+   LAYOUT: one column, max 640px, bottom tab bar, big touch targets. All data stays on the device. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3ec,#121714);--card:light-dark(#fff,#1d2621);--ink:light-dark(#1b2420,#eef3ef);
+--mute:light-dark(#5f6b65,#a9b8af);--green:#1f4d3a;--gr2:light-dark(#2e7d57,#5fc28f);--box:#c8935a;--box2:#a8743f;
+--soft:light-dark(#e7efe9,#26332c);--line:light-dark(#e5ded2,#2f3b35);--bad:light-dark(#fbe4e1,#4a2421);--badink:light-dark(#9b2b1f,#ff9d8f);
+--warn:light-dark(#fff3d6,#3d3315)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Nunito",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+header{background:var(--green);color:#fff;padding:calc(16px + env(safe-area-inset-top)) max(5vw,16px) 18px}
+.hin{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header h1{margin:0;font:900 clamp(28px,7vw,38px)/1.05 "Nunito",sans-serif}
+header p{margin:2px 0 0;opacity:.85;font-size:15px}
+#install{margin-left:auto;background:rgba(255,255,255,.16);color:#fff;border-radius:22px;padding:8px 14px;font-weight:800;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:18px 16px 32px}
+.view{display:none}.view.on{display:block}
+h2{font-size:22px;margin:22px 0 10px}h2:first-child{margin-top:4px}
+.card{background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:0 2px 0 var(--line),0 8px 22px rgba(20,40,30,.06);margin-bottom:14px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+/* box */
+.hero{display:flex;gap:18px;align-items:center}
+.boxw{flex:none;width:118px}
+.bx{position:relative;width:118px;height:104px;margin-top:14px}
+.bx .flap{position:absolute;top:-14px;height:20px;width:52%;background:var(--box2);border-radius:4px}
+.bx .flap.l{left:-6px;transform:rotate(-14deg);transform-origin:right bottom}
+.bx .flap.r{right:-6px;transform:rotate(14deg);transform-origin:left bottom}
+.bx .body{position:absolute;inset:0;border-radius:8px;background:light-dark(#efe4d4,#2c2620);overflow:hidden;border:3px solid var(--box2)}
+.bx .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(var(--box),var(--box2));transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.bx .tape{position:absolute;left:50%;top:0;bottom:0;width:16px;margin-left:-8px;background:rgba(255,255,255,.35)}
+.bx .pct{position:absolute;inset:0;display:grid;place-items:center;font:900 26px/1 "Nunito",system-ui,sans-serif;color:light-dark(#3b2a17,#fff);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.big{font:900 clamp(30px,8vw,40px)/1.05 "Nunito",system-ui,sans-serif;color:var(--gr2)}
+.of{font-size:16px;color:var(--mute);margin-top:2px}
+.bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--gr2);border-radius:6px;transition:width .6s}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stats div{background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 2px 0 var(--line)}
+.stats b{display:block;font:900 22px/1.15 "Nunito",system-ui,sans-serif}.stats span{font-size:13px;color:var(--mute)}
+.status{border-radius:18px;padding:14px 16px;margin-bottom:14px;font-size:16px}
+.status.ok{background:var(--soft)}.status.no{background:var(--warn)}.status.bad{background:var(--bad)}
+.status b{display:block;font-size:18px;margin-bottom:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:18px;font-weight:800;font-size:17px;background:var(--green);color:#fff;width:100%;padding:0 18px}
+.btn.alt{background:var(--soft);color:light-dark(var(--green),#fff)}
+.btn.sm{min-height:44px;font-size:15px;width:auto;border-radius:14px}
+.btn.danger{background:var(--bad);color:var(--badink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.milestones{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--mute)}
+.milestones span.hit{color:var(--gr2);font-weight:800}
+/* forms */
+.f{display:block;margin-bottom:14px}
+.f > span{display:block;font-weight:800;margin-bottom:4px}
+.f small{display:block;color:var(--mute);font-size:14px;margin-top:4px;line-height:1.35}
+input[type=number],input[type=text],input[type=date],select{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);background:light-dark(#fff,#161d19);padding:0 14px;font-size:18px}
+input:focus,select:focus{border-color:var(--gr2);outline:none}
+.kr{position:relative}.kr input{padding-right:44px}.kr::after{content:"kr";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:800;font-size:15px;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;font-weight:800}
+.sw input{width:26px;height:26px;accent-color:var(--green)}
+/* breakdown */
+.bd{width:100%;border-collapse:collapse;font-size:16px}
+.bd td{padding:7px 0;border-bottom:1px solid var(--line)}.bd td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.bd tr.tot td{border:0;font-size:20px;padding-top:12px;color:var(--gr2)}
+/* items */
+.cat{font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 4px 6px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:6px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.it .nm{font-weight:800;line-height:1.25}
+.it.have .nm,.it.bought .nm{color:var(--mute)}.it.have .nm{text-decoration:line-through}
+.it input{min-height:44px;font-size:16px;text-align:right}
+.it .seg{grid-column:1/-1}
+.it .seg button{min-height:36px;font-size:14px}
+.it .seg button.on.b{background:var(--gr2);color:#fff}
+.x{width:36px;height:36px;border-radius:50%;color:var(--mute);font-size:22px;line-height:1;flex:none}
+.nmw{display:flex;align-items:center;gap:6px}
+/* budget */
+.bl{display:grid;grid-template-columns:minmax(0,1fr) 120px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.bl input{min-height:46px;font-size:16px}.bl .ro{min-height:46px;display:flex;align-items:center;justify-content:flex-end;padding-right:14px;font-weight:800;color:var(--mute)}
+.result{font:900 30px/1.1 "Nunito",system-ui,sans-serif}
+/* history */
+.tx{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tx .ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:20px;background:var(--soft);color:var(--gr2)}
+.tx .ic.neg{background:var(--bad);color:var(--badink)}
+.tx .t{flex:1}.tx .t b{display:block;line-height:1.25}.tx .t span{font-size:14px;color:var(--mute)}
+.tx .a{font-weight:900;white-space:nowrap}
+.empty{text-align:center;color:var(--mute);padding:20px 0}
+/* tabs */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 8px;font-size:12px;font-weight:800;color:var(--mute)}
+nav button svg{width:26px;height:26px}
+nav button.on{color:var(--gr2)}
+/* dialog */
+dialog{border:0;border-radius:24px;padding:20px;width:min(480px,calc(100vw - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 14px;font-size:22px}
+.fab{position:fixed;right:max(16px,calc(50vw - 304px));bottom:calc(88px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:var(--box);color:#fff;font-size:36px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:4;display:grid;place-items:center;line-height:1}
+.tipc{display:flex;gap:12px;align-items:flex-start}
+.tipc .e{flex:none;font-size:30px;line-height:1}
+a{color:var(--gr2)}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <div><h1>Flyttekassen</h1><p>Spar op til dit eget sted</p></div>
+  <button id="install" hidden>Installér</button>
+</div></header>
+
+<main>
+<!-- OVERSIGT -->
+<section class="view on" id="v-home">
+  <div class="card">
+    <div class="hero">
+      <div class="boxw"><div class="bx"><div class="flap l"></div><div class="flap r"></div><div class="body"><div class="fill" id="fill"></div><div class="tape"></div><div class="pct num" id="pct">0%</div></div></div></div>
+      <div>
+        <div class="mute small">Sparet op</div>
+        <div class="big num" id="saved">0 kr</div>
+        <div class="of num" id="ofgoal">af 0 kr</div>
+      </div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="milestones" id="ms"></div>
+  </div>
+  <div id="status"></div>
+  <div class="stats">
+    <div><span>Flytter om</span><b class="num" id="left">–</b><span id="leftd"></span></div>
+    <div><span>Du skal spare</span><b class="num" id="need">–</b><span>om måneden</span></div>
+    <div><span>Mangler</span><b class="num" id="miss">–</b><span id="missw"></span></div>
+    <div><span>På kontoen nu</span><b class="num" id="bal">–</b><span id="pace">&nbsp;</span></div>
+  </div>
+  <div class="card">
+    <label class="f" style="margin:0"><span>Min plan: så meget sparer jeg op om måneden</span>
+      <div class="kr"><input type="number" inputmode="numeric" min="0" step="100" id="plan" data-k="plan"></div>
+      <small>Tip: Lav en fast overførsel til en opsparingskonto samme dag, som du får løn eller SU.</small>
+    </label>
+  </div>
+  <div class="card tipc"><div class="e" id="tipe">💡</div><div><b id="tipt"></b><div class="mute small" id="tipb"></div><button class="btn sm alt" id="nexttip" style="margin-top:10px">Næste tip</button></div></div>
+</section>
+
+<!-- MÅL -->
+<section class="view" id="v-goal">
+  <h2>Hvad koster det at flytte?</h2>
+  <p class="mute" style="margin-top:-4px">Udfyld det du ved. Resten kan du rette senere.</p>
+  <div class="card">
+    <label class="f"><span>Hvornår vil du flytte?</span><input type="date" id="date" data-k="date"></label>
+    <label class="f"><span>Husleje om måneden</span><div class="kr"><input type="number" inputmode="numeric" min="0" step="100" data-k="rent"></div>
+      <small>Står i boligannoncen. Tjek om varme, vand og el er med (“aconto”).</small></label>
+    <div class="f"><span>Depositum (antal måneders husleje)</span><div class="seg" data-seg="depM"></div>
+      <small>Udlejer må højst kræve 3 måneders husleje i depositum. Du får dem tilbage, når du flytter ud – minus evt. istandsættelse.</small></div>
+    <div class="f"><span>Forudbetalt leje (antal måneder)</span><div class="seg" data-seg="preM"></div>
+      <small>Også højst 3 måneder. Bruges som husleje i dine sidste måneder, når du en dag flytter igen.</small></div>
+    <div class="sw"><span>Første måneds husleje betales før indflytning</span><input type="checkbox" data-k="firstRent"></div>
+    <label class="f"><span>Selve flytningen</span><div class="kr"><input type="number" inputmode="numeric" min="0" step="100" data-k="moveCost"></div>
+      <small>Leje af trailer/varebil, benzin, pizza til dem der hjælper.</small></label>
+    <div class="f" style="margin-bottom:0"><span>Buffer (antal måneders faste udgifter)</span><div class="seg" data-seg="bufferM"></div>
+      <small>En lille reserve, hvis vaskemaskinen går i stykker eller lønnen kommer sent. Beregnes ud fra dit budget.</small></div>
+  </div>
+  <h2>Dit mål</h2>
+  <div class="card"><table class="bd num" id="breakdown"></table></div>
+</section>
+
+<!-- TING -->
+<section class="view" id="v-items">
+  <h2>Ting til den nye bolig</h2>
+  <div class="stats">
+    <div><span>Skal købes</span><b class="num" id="iNeed">0 kr</b></div>
+    <div><span>Sparet ved at have/låne</span><b class="num" id="iHave">0 kr</b></div>
+  </div>
+  <p class="mute small" style="margin-top:-4px">Ret priserne til. Tryk “Har den” hvis du får den foræret eller tager den med hjemmefra – så falder dit mål. Kig på DBA, Facebook Marketplace og genbrugsbutikker først.</p>
+  <div class="card" id="items"></div>
+  <div class="card">
+    <b>Tilføj en ting</b>
+    <div class="row2" style="margin-top:10px">
+      <input type="text" id="niName" placeholder="Fx vaskemaskine">
+      <div class="kr"><input type="number" inputmode="numeric" min="0" id="niPrice" placeholder="Pris"></div>
+    </div>
+    <div class="row2" style="margin-top:10px">
+      <select id="niCat"></select>
+      <button class="btn" id="niAdd">Tilføj</button>
+    </div>
+  </div>
+</section>
+
+<!-- BUDGET -->
+<section class="view" id="v-budget">
+  <h2>Har du råd, når du er flyttet?</h2>
+  <p class="mute" style="margin-top:-4px">Lav et månedsbudget for livet i din egen bolig. Beløbene er forslag – ret dem til dig.</p>
+  <div class="card"><b>Indtægter (efter skat)</b><div style="margin-top:10px" id="inc"></div><button class="btn sm alt" data-add="inc">+ Tilføj indtægt</button></div>
+  <div class="card"><b>Udgifter</b><div style="margin-top:10px" id="exp"></div><button class="btn sm alt" data-add="exp">+ Tilføj udgift</button></div>
+  <div class="status" id="budres"></div>
+  <div class="card small mute">Lav indkomst eller SU? Du kan måske få <b>boligstøtte</b>. Søg og beregn på <a href="https://www.borger.dk/bolig-og-flytning/Boligstoette" target="_blank" rel="noopener">borger.dk</a>. Husk også at skrive dig op på ventelister til ungdoms- og almene boliger i god tid.</div>
+</section>
+
+<!-- HISTORIK -->
+<section class="view" id="v-hist">
+  <h2>Indbetalinger</h2>
+  <div class="card" id="txs"></div>
+  <h2>Backup</h2>
+  <div class="card">
+    <p class="mute small" style="margin-top:0">Alt gemmes kun på denne telefon. Lav en backup, hvis du skifter telefon.</p>
+    <div class="row2"><button class="btn alt" id="exp-b">Gem backup</button><button class="btn alt" id="imp-b">Hent backup</button></div>
+    <input type="file" id="impf" accept="application/json,.json" hidden>
+    <button class="btn danger" id="reset" style="margin-top:10px">Start forfra</button>
+  </div>
+</section>
+</main>
+
+<button class="fab" id="fab" aria-label="Ny indbetaling">+</button>
+
+<nav><div class="in">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Oversigt</button>
+  <button data-v="goal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Mål</button>
+  <button data-v="items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M5 18v2M19 18v2"/></svg>Ting</button>
+  <button data-v="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M6 6V5a2 2 0 0 1 2-2h8"/></svg>Budget</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Historik</button>
+</div></nav>
+
+<dialog id="dlg"><form method="dialog" id="txf">
+  <h3>Ny postering</h3>
+  <div class="seg" id="txType" style="margin-bottom:14px"><button type="button" data-t="in" class="on">Sat ind</button><button type="button" data-t="out">Hævet</button></div>
+  <label class="f"><span>Beløb</span><div class="kr"><input type="number" inputmode="numeric" min="1" id="txA" required></div></label>
+  <div id="quick" style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px"></div>
+  <label class="f"><span>Note (valgfri)</span><input type="text" id="txN" placeholder="Fx løn, fødselsdag, solgt cykel"></label>
+  <label class="f"><span>Dato</span><input type="date" id="txD"></label>
+  <div class="row2"><button type="button" class="btn alt" id="txCancel">Annullér</button><button class="btn" id="txOk" value="ok">Gem</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const K='flyttekassen-v1';
+const fmt=n=>new Intl.NumberFormat('da-DK',{maximumFractionDigits:0}).format(Math.round(n))+' kr';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const today=()=>iso(new Date());
+const MONTHS=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+const monthName=d=>MONTHS[d.getMonth()]+' '+d.getFullYear();
+const dateDa=s=>{const d=new Date(s+'T12:00');return d.getDate()+'. '+MONTHS[d.getMonth()].slice(0,3)+'. '+d.getFullYear()};
+const CATS=['Soveværelse','Stue','Køkken','Bad','Rengøring','Andet'];
+
+function defaults(){
+  const d=new Date();d.setFullYear(d.getFullYear()+1);
+  const items=[
+    ['Seng og madras',3000,'Soveværelse'],['Dyne og pude',600,'Soveværelse'],['Sengetøj (2 sæt)',400,'Soveværelse'],['Opbevaring / reol',600,'Soveværelse'],
+    ['Sofa',2500,'Stue'],['Spisebord og stole',1200,'Stue'],['Lamper og pærer',600,'Stue'],['Gardiner',500,'Stue'],
+    ['Gryder og pande',600,'Køkken'],['Tallerkener, glas og bestik',500,'Køkken'],['Køkkenredskaber og knive',400,'Køkken'],['Elkedel',200,'Køkken'],['Opvask: børste, klude, sæbe',150,'Køkken'],
+    ['Håndklæder',300,'Bad'],['Bademåtte og bruseforhæng',200,'Bad'],
+    ['Støvsuger',800,'Rengøring'],['Spand, moppe og rengøringsmidler',300,'Rengøring'],
+    ['Værktøj (skruetrækker, hammer)',250,'Andet'],['Skraldespand',150,'Andet'],['Røgalarm',100,'Andet'],['Forlængerledning',100,'Andet']
+  ].map(([n,p,c])=>({id:uid(),n,p,c,s:'need'}));
+  return {v:1,date:iso(d),rent:5000,depM:3,preM:0,firstRent:true,moveCost:1500,bufferM:1,plan:1500,tip:0,
+    tx:[],items,
+    inc:[{id:uid(),n:'Løn (efter skat)',a:0},{id:uid(),n:'SU',a:0},{id:uid(),n:'Boligstøtte',a:0}],
+    exp:[{id:'rent',n:'Husleje',a:0},{id:uid(),n:'El, vand og varme (aconto)',a:700},{id:uid(),n:'Internet',a:250},{id:uid(),n:'Mobil',a:150},
+      {id:uid(),n:'Mad og husholdning',a:2500},{id:uid(),n:'Transport',a:500},{id:uid(),n:'Indboforsikring',a:120},{id:uid(),n:'A-kasse / fagforening',a:500},
+      {id:uid(),n:'Streaming og abonnementer',a:150},{id:uid(),n:'Tøj og personlig pleje',a:500},{id:uid(),n:'Fritid og venner',a:800},{id:uid(),n:'Uforudsete udgifter',a:500}]};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||S.v!==1)S=defaults();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- calculations ---------- */
+const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const expTotal=()=>sum(S.exp,e=>e.id==='rent'?S.rent:e.a);
+const incTotal=()=>sum(S.inc,e=>e.a);
+function goalParts(){
+  const r=+S.rent||0;
+  const ting=sum(S.items.filter(i=>i.s!=='have'),i=>i.p);
+  const p=[
+    ['Depositum ('+S.depM+' mdr.)',r*S.depM],
+    ['Forudbetalt leje ('+S.preM+' mdr.)',r*S.preM],
+    ['Første måneds husleje',S.firstRent?r:0],
+    ['Flytning',+S.moveCost||0],
+    ['Ting til boligen',ting],
+    ['Buffer ('+S.bufferM+' mdr. udgifter)',S.bufferM*expTotal()]];
+  return p.filter(x=>x[1]>0||/Depositum|Ting/.test(x[0]));
+}
+const goal=()=>sum(goalParts(),x=>x[1]);
+const balance=()=>sum(S.tx,t=>t.a);
+const progress=()=>sum(S.tx.filter(t=>t.k!=='buy'),t=>t.a); // køb af ting tæller som fremskridt
+function monthsLeft(){
+  if(!S.date)return null;
+  const ms=new Date(S.date+'T12:00')-new Date();
+  return ms/864e5/30.44;
+}
+function pace(){ // gennemsnit pr. md. de sidste 90 dage
+  const cut=iso(new Date(Date.now()-90*864e5));
+  const rec=S.tx.filter(t=>t.d>=cut&&t.k!=='buy');
+  if(!rec.length)return null;
+  const first=S.tx.reduce((m,t)=>t.d<m?t.d:m,today());
+  const days=Math.max(30,Math.min(90,(new Date()-new Date(first+'T00:00'))/864e5));
+  return sum(rec,t=>t.a)/days*30.44;
+}
+
+/* ---------- render: overview ---------- */
+const TIPS=[
+  ['🏦','Gør det automatisk','Opret en fast overførsel til en separat opsparingskonto på lønningsdagen. Penge du ikke ser, bruger du ikke.'],
+  ['🛋️','Køb brugt','Sofa, bord, reol og køkkengrej kan ofte findes på DBA, Marketplace eller i genbrug for en brøkdel af prisen.'],
+  ['📋','Skriv dig op i dag','Ventelister til ungdoms- og almene boliger kan være lange. Skriv dig op så tidligt som muligt – det koster lidt, men kan spare meget i husleje.'],
+  ['🎁','Ønsk dig ting til boligen','Til fødselsdag og jul: ønsk dig gryder, sengetøj eller penge til flyttekassen.'],
+  ['📱','Tjek dine abonnementer','Gå din bankapp igennem for streaming, apps og fitness du ikke bruger. 150 kr/md er 1.800 kr om året.'],
+  ['🍱','Madpakke i stedet for kantine','Spar 40 kr om dagen på 5 hverdage – det er ca. 850 kr om måneden.'],
+  ['🧾','Læs lejekontrakten','Lav en grundig indflytningsrapport med billeder af alle skader. Så får du mere af dit depositum tilbage.'],
+  ['💡','Spørg om aconto','Spørg udlejer hvad sidste års forbrug af el, vand og varme var, så dit budget passer.'],
+  ['🏠','Boligstøtte','Har du lav indkomst eller SU, kan du måske få boligstøtte. Beregn det på borger.dk, før du siger ja til en bolig.'],
+  ['🎯','Del målet op','38.000 kr lyder af meget. 1.600 kr om måneden i 2 år er det samme – og meget lettere at tænke på.'],
+  ['🔁','Sælg det du ikke skal have med','Gamle spil, tøj og elektronik kan blive til flyttepenge – og der er færre kasser at bære.']];
+
+function renderHome(){
+  const g=goal(),p=progress(),b=balance(),pct=g>0?Math.max(0,Math.min(100,p/g*100)):0;
+  $('saved').textContent=fmt(p);$('ofgoal').textContent='af '+fmt(g);
+  $('pct').textContent=Math.floor(pct)+'%';$('fill').style.height=pct+'%';$('bar').style.width=pct+'%';
+  $('ms').innerHTML=[25,50,75,100].map(m=>`<span class="${pct>=m?'hit':''}">${pct>=m?'✓ ':''}${m}%</span>`).join('');
+  $('bal').textContent=fmt(b);
+  const pc=pace();$('pace').textContent=pc!=null?'Tempo: '+fmt(pc)+'/md':' ';
+  const miss=Math.max(0,g-p);$('miss').textContent=fmt(miss);
+  const ml=monthsLeft();
+  let need=null;
+  if(ml==null){$('left').textContent='–';$('leftd').textContent='Vælg dato under Mål'}
+  else if(ml<=0){$('left').textContent='Nu!';$('leftd').textContent=dateDa(S.date)}
+  else{
+    $('left').textContent=ml<1?Math.ceil(ml*30.44)+' dage':(ml<24?Math.round(ml)+' mdr.':(ml/12).toFixed(1).replace('.',',')+' år');
+    $('leftd').textContent=dateDa(S.date);
+    need=miss/Math.max(ml,1/30.44);
+  }
+  $('need').textContent=need==null?'–':fmt(Math.ceil(need/50)*50);
+  $('missw').textContent=miss>0&&ml>0?'ca. '+fmt(Math.ceil(miss/(ml*4.345)/10)*10)+' om ugen':(miss<=0?'Målet er nået!':' ');
+  // status
+  const plan=+S.plan||0,st=$('status');
+  if(g>0&&miss<=0){st.className='status ok';st.innerHTML='<b>🎉 Du har nået dit mål!</b>Flyttekassen er fuld. Tillykke – du er klar til at flytte.'}
+  else if(ml!=null&&ml<=0){st.className='status bad';st.innerHTML=`<b>Flyttedatoen er nået</b>Du mangler ${fmt(miss)}. Ret datoen under Mål, eller se om du kan skære ned på ting og buffer.`}
+  else if(plan<=0){st.className='status no';st.innerHTML='<b>Lav en plan</b>Skriv herunder, hvor meget du kan sætte til side hver måned.'}
+  else{
+    const mNeed=Math.ceil(miss/plan),when=new Date();when.setMonth(when.getMonth()+mNeed);
+    if(need!=null&&plan>=need-1){st.className='status ok';st.innerHTML=`<b>✅ Du er på sporet</b>Med ${fmt(plan)} om måneden har du pengene i ${monthName(when)}.`}
+    else{st.className='status no';st.innerHTML=`<b>Du mangler ${fmt(Math.ceil((need-plan)/50)*50)} om måneden</b>Med din plan har du pengene i ${monthName(when)} – senere end din flyttedato. Spar lidt mere, flyt senere, eller skær ned på ting.`}
+  }
+  if(document.activeElement!==$('plan'))$('plan').value=S.plan||'';
+  const t=TIPS[S.tip%TIPS.length];$('tipe').textContent=t[0];$('tipt').textContent=t[1];$('tipb').textContent=t[2];
+}
+
+/* ---------- render: goal ---------- */
+function renderGoal(){
+  const parts=goalParts();
+  $('breakdown').innerHTML=parts.map(([n,a])=>`<tr><td>${esc(n)}</td><td>${fmt(a)}</td></tr>`).join('')+`<tr class="tot"><td>I alt</td><td>${fmt(goal())}</td></tr>`;
+}
+function initGoal(){
+  document.querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.dataset.k;
+    if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]??'';
+    el.addEventListener(el.type==='checkbox'?'change':'input',()=>{
+      S[k]=el.type==='checkbox'?el.checked:(el.type==='number'?Math.max(0,+el.value||0):el.value);
+      save();refresh();
+    });
+  });
+  document.querySelectorAll('[data-seg]').forEach(el=>{
+    const k=el.dataset.seg;
+    const draw=()=>{el.innerHTML=[0,1,2,3].map(n=>`<button type="button" data-n="${n}" class="${S[k]===n?'on':''}">${n}</button>`).join('')};
+    draw();
+    el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.n;save();draw();refresh()});
+  });
+}
+
+/* ---------- render: items ---------- */
+function renderItems(){
+  const box=$('items');
+  const cats=[...new Set([...CATS,...S.items.map(i=>i.c)])];
+  box.innerHTML=cats.map(c=>{
+    const list=S.items.filter(i=>i.c===c);if(!list.length)return'';
+    return `<div class="cat">${esc(c)}</div>`+list.map(i=>`<div class="it ${i.s}" data-id="${i.id}">
+      <div class="nmw"><span class="nm">${esc(i.n)}</span><button class="x" data-del aria-label="Slet ${esc(i.n)}">×</button></div>
+      <div class="kr"><input type="number" inputmode="numeric" min="0" step="50" value="${i.p}" data-price aria-label="Pris for ${esc(i.n)}"></div>
+      <div class="seg"><button data-s="need" class="${i.s==='need'?'on':''}">Skal købes</button><button data-s="bought" class="b ${i.s==='bought'?'on':''}">Købt ✓</button><button data-s="have" class="${i.s==='have'?'on':''}">Har den</button></div>
+    </div>`).join('');
+  }).join('')||'<div class="empty">Ingen ting på listen endnu.</div>';
+  sumItems();
+}
+function sumItems(){
+  $('iNeed').textContent=fmt(sum(S.items.filter(i=>i.s==='need'),i=>i.p));
+  $('iHave').textContent=fmt(sum(S.items.filter(i=>i.s==='have'),i=>i.p));
+}
+$('items').addEventListener('input',e=>{
+  if(!e.target.matches('[data-price]'))return;
+  const it=S.items.find(i=>i.id===e.target.closest('.it').dataset.id);it.p=Math.max(0,+e.target.value||0);
+  const tx=it.tx&&S.tx.find(t=>t.id===it.tx);if(tx)tx.a=-it.p;
+  save();sumItems();refresh(true);
+});
+$('items').addEventListener('click',e=>{
+  const row=e.target.closest('.it');if(!row)return;
+  const it=S.items.find(i=>i.id===row.dataset.id);
+  if(e.target.closest('[data-del]')){if(!confirm('Slet “'+it.n+'” fra listen?'))return;dropTx(it);S.items=S.items.filter(i=>i!==it)}
+  else{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===it.s)return;
+    const ns=b.dataset.s;dropTx(it);
+    if(ns==='bought'&&it.p>0&&confirm(`Betalte du ${fmt(it.p)} med flyttepengene?\n\nSå trækkes beløbet fra kontoen, men det tæller stadig som sparet.`)){
+      const t={id:uid(),d:today(),a:-it.p,t:'Købt: '+it.n,k:'buy'};S.tx.push(t);it.tx=t.id;
+    }
+    it.s=ns;
+  }
+  save();renderItems();refresh(true);
+});
+function dropTx(it){if(it.tx){S.tx=S.tx.filter(t=>t.id!==it.tx);delete it.tx}}
+$('niCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+$('niAdd').addEventListener('click',()=>{
+  const n=$('niName').value.trim();if(!n){$('niName').focus();return}
+  S.items.push({id:uid(),n,p:Math.max(0,+$('niPrice').value||0),c:$('niCat').value,s:'need'});
+  $('niName').value='';$('niPrice').value='';save();renderItems();refresh(true);toast('Tilføjet: '+n);
+});
+
+/* ---------- render: budget ---------- */
+function renderBudget(){
+  ['inc','exp'].forEach(k=>{
+    $(k).innerHTML=S[k].map(e=>e.id==='rent'
+      ?`<div class="bl"><span style="font-weight:700">Husleje <span class="mute small">(fra Mål)</span></span><div class="ro num" id="rentro">${fmt(S.rent)}</div><span></span></div>`
+      :`<div class="bl" data-id="${e.id}"><input type="text" value="${esc(e.n)}" data-f="n" aria-label="Navn"><div class="kr"><input type="number" inputmode="numeric" min="0" step="50" value="${e.a||''}" placeholder="0" data-f="a" aria-label="Beløb for ${esc(e.n)}"></div><button class="x" data-rm aria-label="Fjern ${esc(e.n)}">×</button></div>`).join('');
+  });
+  budRes();
+}
+function budRes(){
+  const i=incTotal(),x=expTotal(),r=i-x,el=$('budres');
+  if($('rentro'))$('rentro').textContent=fmt(S.rent);
+  if(i<=0){el.className='status no';el.innerHTML=`<b>Udgifter: ${fmt(x)} om måneden</b>Skriv dine indtægter ind for at se, om det hænger sammen.`;return}
+  el.className='status '+(r<0?'bad':r<1000?'no':'ok');
+  el.innerHTML=`<div class="small">Indtægter ${fmt(i)} − udgifter ${fmt(x)}</div><div class="result num">${r<0?'':'+'}${fmt(r)}</div><div>${
+    r<0?'Det går ikke op. Find en billigere bolig, flere indtægter eller skær ned på udgifterne.'
+    :r<1000?'Det hænger lige akkurat sammen – men der er ikke meget luft. Overvej at sætte en buffer af.'
+    :'Det ser fornuftigt ud. Sæt gerne en del af overskuddet til opsparing.'}</div>`;
+}
+['inc','exp'].forEach(k=>{
+  $(k).addEventListener('input',e=>{const row=e.target.closest('[data-id]');if(!row)return;
+    const it=S[k].find(x=>x.id===row.dataset.id),f=e.target.dataset.f;
+    it[f]=f==='a'?Math.max(0,+e.target.value||0):e.target.value;save();budRes();refresh(true)});
+  $(k).addEventListener('click',e=>{if(!e.target.closest('[data-rm]'))return;const id=e.target.closest('[data-id]').dataset.id;
+    S[k]=S[k].filter(x=>x.id!==id);save();renderBudget();refresh(true)});
+});
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.add;S[k].push({id:uid(),n:'',a:0});save();renderBudget();
+  const ins=$(k).querySelectorAll('input[data-f=n]');ins[ins.length-1].focus();
+}));
+
+/* ---------- render: history ---------- */
+function renderHist(){
+  const list=[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)||0);
+  $('txs').innerHTML=list.length?list.map(t=>`<div class="tx" data-id="${t.id}"><div class="ic ${t.a<0?'neg':''}">${t.a<0?'−':'+'}</div>
+    <div class="t"><b>${esc(t.t||(t.a<0?'Hævet':'Sat ind'))}</b><span>${dateDa(t.d)}</span></div>
+    <div class="a num">${t.a<0?'−':'+'}${fmt(Math.abs(t.a))}</div><button class="x" data-rm aria-label="Slet postering">×</button></div>`).join('')
+    :'<div class="empty">Ingen indbetalinger endnu.<br>Tryk på <b>+</b> for at sætte de første penge i flyttekassen.</div>';
+}
+$('txs').addEventListener('click',e=>{if(!e.target.closest('[data-rm]'))return;
+  const id=e.target.closest('[data-id]').dataset.id;if(!confirm('Slet denne postering?'))return;
+  S.tx=S.tx.filter(t=>t.id!==id);S.items.forEach(i=>{if(i.tx===id){delete i.tx}});save();refresh();renderItems()});
+
+/* ---------- dialog ---------- */
+let txType='in';
+function setType(t){txType=t;$('txType').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+$('txType').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setType(b.dataset.t)});
+$('quick').innerHTML=[100,250,500,1000,2000].map(a=>`<button type="button" class="btn sm alt" data-q="${a}">${fmt(a)}</button>`).join('');
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)$('txA').value=b.dataset.q});
+$('fab').addEventListener('click',()=>{setType('in');$('txA').value=S.plan||'';$('txN').value='';$('txD').value=today();$('dlg').showModal();setTimeout(()=>$('txA').select(),50)});
+$('txCancel').addEventListener('click',()=>$('dlg').close());
+$('txf').addEventListener('submit',e=>{
+  const a=Math.abs(+$('txA').value||0);if(!a){e.preventDefault();$('txA').focus();return}
+  const before=goal()>0?progress()/goal():0;
+  S.tx.push({id:uid(),d:$('txD').value||today(),a:txType==='in'?a:-a,t:$('txN').value.trim()});
+  save();refresh();
+  const after=goal()>0?progress()/goal():0;
+  const hit=[.25,.5,.75,1].find(m=>before<m&&after>=m);
+  toast(hit?(hit===1?'🎉 Målet er nået!':'🎉 Du har nået '+hit*100+'%!'):(txType==='in'?'Godt gået! +'+fmt(a):'Hævet '+fmt(a)));
+});
+
+/* ---------- backup ---------- */
+$('exp-b').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='flyttekassen-'+today()+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+$('imp-b').addEventListener('click',()=>$('impf').click());
+$('impf').addEventListener('change',async()=>{
+  const f=$('impf').files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.v!==1||!Array.isArray(d.tx))throw 0;
+    if(!confirm('Erstat alt i appen med denne backup?'))return;S=d;save();location.reload()}
+  catch(e){alert('Filen kunne ikke læses som en Flyttekassen-backup.')}
+  $('impf').value='';
+});
+$('reset').addEventListener('click',()=>{if(confirm('Slet alt og start forfra? Det kan ikke fortrydes.')){localStorage.removeItem(K);location.reload()}});
+
+/* ---------- nav ---------- */
+function show(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='items')renderItems();if(v==='budget')renderBudget();
+  scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+$('nexttip').addEventListener('click',()=>{S.tip=(S.tip+1)%TIPS.length;save();renderHome()});
+
+function refresh(){renderHome();renderGoal();renderHist();budRes()}
+initGoal();renderItems();renderBudget();refresh();
+S.tip=(S.tip+1)%TIPS.length;save();
+
+let dp;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('install').hidden=false});
+$('install').addEventListener('click',async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$('install').hidden=true});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
