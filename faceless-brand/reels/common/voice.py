@@ -1,6 +1,6 @@
 """Speak med Kokoro (Apache 2.0) + præcise ordtider fra modellens egne varigheder.
 Brug: python voice.py <mappe med kokoro-v1.0.onnx og voices-v1.0.bin> <ud-mappe> <stemme> <script.json> [tempo]"""
-import sys, json, os, numpy as np, onnx, onnxruntime as ort, soundfile as sf
+import sys, json, os, re, numpy as np, onnx, onnxruntime as ort, soundfile as sf
 import kokoro_onnx
 M, OUT = sys.argv[1], sys.argv[2]; VOICE = sys.argv[3]
 SR = 24000; SPEED = float(sys.argv[5]) if len(sys.argv) > 5 else 0.93
@@ -15,7 +15,7 @@ k = kokoro_onnx.Kokoro(os.path.join(M, "kokoro-v1.0.onnx"), os.path.join(M, "voi
 s = ort.InferenceSession(p2); style = k.get_voice_style(VOICE)
 audio, words, scenes, t = [np.zeros(int(.08*SR), np.float32)], [], [], .08
 for scene, text, pause in LINES:
-    ph = k.tokenizer.phonemize(text, "en-us").replace("fɹʌmðə", "fɹʌm ðə"); tok = k.tokenizer.tokenize(ph)
+    ph = k.tokenizer.phonemize(text, "en-us"); ph = re.sub(r"(?<=[^\s])ðə(?=\s)", " ðə", ph); tok = k.tokenizer.tokenize(ph)
     a, d = s.run(None, {"tokens": np.array([[0, *tok, 0]], np.int64), "style": np.array(style[len(tok)], np.float32).reshape(1, 256),
                         "speed": np.array([SPEED], np.float32)})
     a, d = a.reshape(-1), d.reshape(-1); sec = len(a)/SR/d.sum()
