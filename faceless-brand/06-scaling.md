@@ -21,7 +21,7 @@
 | Opgave | Værktøj | Vigtigt |
 |---|---|---|
 | Emner, fakta, manuskript | **Claude** | Bed om links, og åbn dem selv |
-| Billeder, stemme, musik | **ElevenLabs** | Ét abonnement til det hele. Kommerciel brug kræver betalt plan, fra ca. $6/md. ([oversigt](https://bigvu.tv/blog/elevenlabs-pricing-2026-plans-credits-commercial-rights-api-costs/)). Regn med et større abonnement til billederne |
+| Billeder, stemme, musik | **Kode + Kokoro** (se `reels/01-tape-measure`) | Gratis. Tegninger, musik og speak laves uden ElevenLabs, og mekanikken bliver korrekt |
 | Enkelte levende klip | **Kling** (betalt) | Gratisversionen har vandmærke og må ikke bruges kommercielt ([sammenligning](https://magichour.ai/blog/higgsfield-vs-kling)) |
 | Klip og undertekster | **CapCut** eller **Instagram Edits** | CapCut angiver auto-undertekster som [Pro-funktion](https://www.capcut.com/help/capcut-standard-vs-pro). Prøv Edits først, men jeg har ikke kunnet bekræfte dets aktuelle funktioner |
 | Mailliste | **Kit** | Gratis op til 10.000 abonnenter, med salgssider og salg af digitale produkter ([priser](https://www.emailvendorselection.com/kit-pricing/)) |
