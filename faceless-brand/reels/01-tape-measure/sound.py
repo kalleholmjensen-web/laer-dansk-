@@ -1,6 +1,7 @@
 """Original musik + lydeffekter (syntetiseret her) og færdigt mix. python sound.py <work-mappe>"""
 import sys, json, numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy.signal import butter, sosfilt, resample_poly, fftconvolve
+MUSIC=0  # 1 = med musik
 WK=sys.argv[1]; SR=48000; tm=json.load(open(WK+'/timing.json')); N=int(tm['dur']*SR); rng=np.random.default_rng(3)
 def W(sc,w,n=0): return [x for x in tm['words'] if x['scene']==sc and x['w'].strip('.,').lower()==w][n]['s']
 def SC(i): return next(x['s'] for x in tm['scenes'] if x['id']==i)
@@ -70,7 +71,7 @@ v,r=sf.read(WK+'/voice.wav'); v=resample_poly(v,SR,r); v=np.pad(v,(0,max(0,N-len
 v=flt(v,75,'high'); v=v+.22*flt(v,3200,'high',1)
 env=np.sqrt(np.maximum(1e-9,sosfilt(butter(1,18,fs=SR,output='sos'),v**2))); th=.09; v*=np.where(env>th,(env/th)**(-.35),1)
 M=pyln.Meter(SR); lv=lambda a,l: a*10**((l-M.integrated_loudness(a))/20)
-v=lv(v,-16.5); music=lv(music,-27); 
+v=lv(v,-16.5); music=lv(music,-27)*MUSIC; 
 act=np.clip(sosfilt(butter(1,2.5,fs=SR,output='sos'),(env>.012).astype(float)),0,1)
 music*=(1.75-.95*act)[:,None]                    # musikken løfter sig i pauserne
 fx*=.42
