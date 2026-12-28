@@ -1,6 +1,6 @@
 # Reel 09: Golfboldens buler
 
-`wrong-on-purpose-09-golf-ball.mp4`, ca. 24 s, 1080×1920, stemme og effekter, ingen musik. Cover: `cover.png`.
+`wrong-on-purpose-09-golf-ball.mp4`, ca. 25 s, 1080×1920, stemme og effekter, ingen musik. Cover: `cover.png`.
 Samme tegnede 3D-stil som 05. Nyt: serienummer i mærket (`setNo` i `common/lib.js`) og opfordring til at følge.
 
 ## Instagram
@@ -11,11 +11,11 @@ Samme tegnede 3D-stil som 05. Nyt: serienummer i mærket (`setNo` i `common/lib.
 >
 > 👇 Did you know what the dents were for?
 >
-> Follow for #10: why ships have a giant nose. 🚢
+> Follow for #10: why bag tags have a sideways barcode. 🧳
 >
 > #wrongonpurpose #golf #physics #engineering #didyouknow
 
-**Fastgjort kommentar:** The dents are called dimples. They stir up a thin layer of air so it sticks to the ball longer, and that leaves less drag behind it. Follow for #10: why ships have a giant nose 🚢
+**Fastgjort kommentar:** The dents are called dimples. They stir up a thin layer of air so it sticks to the ball longer, and that leaves less drag behind it. Follow for #10: why bag tags have a sideways barcode 🧳
 
 **Alt-tekst:** Animated golf ball on a yellow tee. A smooth ball leaves a wide pocket of swirling air and lands halfway, while a dented ball leaves a narrow one and flies about twice as far.
 
