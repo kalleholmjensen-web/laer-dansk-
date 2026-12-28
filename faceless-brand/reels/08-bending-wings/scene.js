@@ -20,5 +20,5 @@ strange(t,s){bg();const i=W('strange','in')-.05,b=W('strange','bent')-.05,n=W('s
 house(t,s){bg();const h=W('house','twostory')-.1;if(t<h)head([['THAT HIGH?',NAVY]],pop(t,s+.05)*2,430,148);else head([['A TWO-STORY',NAVY],['HOUSE',RED]],pop(t,h),390,132);if(t>h)mark(px('hus','h0',t),px('hus','h1',t),clamp(p(t,h,.45)),'25 FT',Math.min(980,(px('hus','h0',t)||[980])[0]+60))},
 held(t,s){bg();const h=W('held','held')-.08;head([['THE WINGS',NAVY],['HELD',GREEN]],pop(t,h-.25),390,150);check(540,1235,120,back(pop(t,h)))},
 next(t,s){bg();const q=back(pop(t,s));if(q>0)at(540,455,q,-.03,()=>{rr(-370,-95,740,190,34,NAVY,CREAM,8);tx('NEXT TIME',0,6,128,CREAM)})},
-sign(t,s){const L=TM.dur;bg();if(t<L-.12)signText(t,s);else head([['WHO BENT',NAVY],['THIS WING?',RED]],p(t,L-.12,.12,x=>x),390,128)}};
+sign(t,s){const L=TM.dur;bg();if(t<L-.12){signText(t,s);pill('FOLLOW FOR #9',540,1530,74,RED,CREAM,back(p(t,W('sign','on')-.05,.25,x=>x)))}else head([['WHO BENT',NAVY],['THIS WING?',RED]],p(t,L-.12,.12,x=>x),390,128)}};
 page(D,{cover(){bg();brand();head([['WHO BENT',NAVY]],2,390,138);head([['THIS WING?',RED]],2,545,152)}});

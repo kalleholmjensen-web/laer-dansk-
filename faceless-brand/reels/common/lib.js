@@ -25,7 +25,8 @@ function head(a,k,y=400,z=112){if(k<=0)return;const L=a.length;a.forEach((s,i)=>
 const grain=(()=>{const q=document.createElement('canvas');q.width=540;q.height=960;const x=q.getContext('2d'),d=x.createImageData(540,960);let r=7;for(let i=0;i<d.data.length;i+=4){r=(r*1103515245+12345)&0x7fffffff;const v=(r>>16)&255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=13}x.putImageData(d,0,0);return q})();
 const dots=(col)=>{g.fillStyle=col;for(let x=54;x<1080;x+=54)for(let y=54;y<1920;y+=54){g.beginPath();g.arc(x,y,3,0,7);g.fill()}};
 const drawGrain=()=>{g.save();g.scale(2,2);g.drawImage(grain,0,0);g.restore()};
-function brand(){at(540,268,1,0,()=>{g.font='800 38px BG';const w=g.measureText('WRONG ON PURPOSE').width;rr(-w/2-28,-32,w+56,64,32,NAVY,null,0);tx('WRONG ON PURPOSE',0,2,38,CREAM)})}
+let NO='';export const setNo=n=>{NO=' #'+n};
+function brand(){at(540,268,1,0,()=>{g.font='800 38px BG';const w=g.measureText('WRONG ON PURPOSE'+NO).width;rr(-w/2-28,-32,w+56,64,32,NAVY,null,0);tx('WRONG ON PURPOSE'+NO,0,2,38,CREAM)})}
 const CH=()=>{const o=[];for(const s of TM.scenes){let cur=[];const ws=TM.words.filter(w=>w.scene==s.id);ws.forEach((w,i)=>{cur.push(w);const n=ws[i+1];const len=cur.reduce((a,b)=>a+b.w.length+1,0);if(!n||/[.,]$/.test(w.w)||(len+n.w.length>17&&!(/[.,]$/.test(n.w)&&len+n.w.length<25))){o.push(cur);cur=[]}})}return o};let CC=null;
 function caps(t){CC=CC||CH();let a=null;for(let i=0;i<CC.length;i++){const q=CC[i],nx=CC[i+1];const end=Math.min(q.at(-1).e+.35,nx?nx[0].s-.04:99);if(t>=q[0].s-.04&&t<end)a=q}if(!a)return;
  const z=84;g.font=`800 ${z}px BG`;const sp=22,ws=a.map(w=>g.measureText(w.w).width),tot=ws.reduce((x,y)=>x+y+sp,-sp);const pop=lerp(.92,1,p(t,a[0].s-.04,.12,out));
