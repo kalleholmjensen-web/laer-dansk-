@@ -1,11 +1,11 @@
 // node render.js <reel-mappe> <work-mappe med timing.json> [stills t1,t2,... | cover | video]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{spawn,execFileSync}=require('child_process');
-const [,,RD,WK,mode,arg]=process.argv,FPS=30,N=4;const tm=JSON.parse(fs.readFileSync(WK+'/timing.json'));
+const [,,RD,WK,mode,arg]=process.argv,FPS=+(process.env.FPS||30),N=4;const tm=JSON.parse(fs.readFileSync(WK+'/timing.json'));
 const B=path.resolve(WK,'bundle.js');execFileSync(path.resolve(WK,'node_modules/.bin/esbuild'),[path.resolve(RD,'scene.js'),'--bundle','--format=iife','--log-level=error','--outfile='+B],{env:{...process.env,NODE_PATH:path.resolve(WK,'node_modules')},stdio:'inherit'});
 fs.writeFileSync(WK+'/page.html',`<!doctype html><meta charset=utf-8><style>@font-face{font-family:BG;src:url(file://${path.join(__dirname,'font.woff2')});font-weight:800}body{margin:0}canvas{display:block}</style><canvas id=c width=1080 height=1920></canvas><script src=bundle.js></script>`);
 (async()=>{const br=await chromium.launch({args:['--allow-file-access-from-files','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const mk=async()=>{const p=await br.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>{console.error(e);process.exit(1)});await p.goto('file://'+path.resolve(WK,'page.html'));await p.evaluate(x=>init(x),tm);return p};
-const shot=(p,t,c,q)=>p.evaluate(([t,c,q])=>{draw(t,c);return document.getElementById('c').toDataURL(q?'image/jpeg':'image/png',q||undefined).split(',')[1]},[t,c,q]).then(s=>Buffer.from(s,'base64'));
+const shot=(p,t,c,q)=>p.evaluate(async([t,c,q])=>{if(window.pre)await window.pre(t,c);draw(t,c);return document.getElementById('c').toDataURL(q?'image/jpeg':'image/png',q||undefined).split(',')[1]},[t,c,q]).then(s=>Buffer.from(s,'base64'));
 if(mode=='cover'){fs.writeFileSync(arg,await shot(await mk(),0,true))}
 else if(mode=='stills'){const p=await mk();for(const t of arg.split(','))fs.writeFileSync(`${WK}/s_${(+t).toFixed(2).padStart(5,'0')}.jpg`,await shot(p,+t,false,.9))}
 else{const F=Math.round(tm.dur*FPS),seg=Math.ceil(F/N);
