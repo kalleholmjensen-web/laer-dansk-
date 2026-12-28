@@ -35,3 +35,5 @@ Første reel i realistisk 3D: billederne er renderet i Blender (Cycles) med 24 b
 ## Sådan bygges den
 
 `blender/sky.py` laver himlen, `blender/film.py <scene> alle 720 12 <mappe>` renderer hver scene, og `scene.js` lægger tekst ovenpå. Kræver `pip install bpy` og miljøvariablen `W8` (arbejdsmappe med `timing.json`).
+
+Kendt fejl: i scenen `bil` kan stangen i fjederen blive helt sort i enkelte billeder (200, 210, 220, 230), når hele scenen renderes i ét stræk. Render dem igen hver for sig: `film.py bil <brøk 0-1> …`, hvor brøken er (billede − 194) / 36.
