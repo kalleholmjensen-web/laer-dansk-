@@ -158,7 +158,7 @@ elif SH=='bil':
     st=box('stribe',(28,.12,.004),(0,-.55,.062),mat('hv',(.7,.7,.66),.6),0); st.hide_render=True; C=Cam(45,4)
     for f in frames():
         t=T(f); x=(t-a)*vz+.35; h=max(hgt(x+d)+math.sqrt(max(0,.352**2-d*d))-.352 for d in np.linspace(-.2,.2,21)); w_.location=(0,0,.352+h*1.55); w_.keyframe_insert('location',frame=f); sp.rotation_euler=(0,x/.352,0); sp.keyframe_insert('rotation_euler',frame=f); gr.location=(-x+ (0),0,0); gr.keyframe_insert('location',frame=f)
-        z0=.352+h*1.55+.148; fj.location=(0,yy,z0); fj.scale=(1,1,TOPZ-.02-z0); fj.keyframe_insert('location',frame=f); fj.keyframe_insert('scale',frame=f); k=(t-a)/(b-a); C.key(f,mixv((-1.15,1.75,.80),(-.80,1.9,.72),k),(0,.12,.60),focus=1.9)
+        z0=.352+h*1.55+.148; fj.location=(0,yy,z0); fj.scale=(1,1,TOPZ-.02-z0); fj.keyframe_insert('location',frame=f); fj.keyframe_insert('scale',frame=f); k=(t-a)/(b-a); C.key(f,mixv((-1.15,1.75,.80),(-.80,1.9,.72),k),(0,.12,.71),focus=1.9)
 elif SH in('hal','op','hus','holdt'):
     root=make_plane(); fx,fz=hangar(root); up=W('strange','bent')-.05; HE=house((37,-13),fz) if SH=='hus' else None; C=Cam(dict(hal=29,op=33,hus=32,holdt=26)[SH])
     for f in frames():

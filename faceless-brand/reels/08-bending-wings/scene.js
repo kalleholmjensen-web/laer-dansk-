@@ -14,10 +14,10 @@ const D={
 hook(t,s){bg();const d=W('hook',"don't")-.08;if(t<d)head([['WHO BENT',NAVY],['THIS WING?',RED]],1,390,128);else head([["DON'T MAKE",NAVY],['IT STIFF',RED]],pop(t,d,.22),390,132)},
 stiff(t,s){bg();const e=W('stiff','straight')-.1;if(t<e)head([['STIFF WING',RED]],pop(t,s+.05)*2,430,148);else head([['EVERY BUMP',NAVY],['HITS YOU',RED]],pop(t,e+.05),390,136)},
 flex(t,s){bg();const e=W('flex','like')-.08;if(t<e)head([['BENDY WING',NAVY],['SOAKS IT UP',GREEN]],pop(t,s+.05),390,130);else head([['LIKE CAR',NAVY],['SPRINGS',RED]],pop(t,e+.05),390,146)},
-strange(t,s){bg();const i=W('strange','in')-.05,b=W('strange','bent')-.05,n=W('strange','twenty-five')-.05;
+strange(t,s){bg();const i=W('strange','in')-.05,b=W('strange','bent')-.05,n=W('strange','twentyfive')-.05;
  if(t<i)head([['IT GETS',NAVY],['STRANGER',RED]],pop(t,W('strange','gets')-.05),390,146);else if(t<n)head([['THEY BENT IT',NAVY],['ON PURPOSE',RED]],pop(t,b),390,122);else head([['25 FEET UP',RED]],pop(t,n)*2,430,150);
  if(t>b)mark(px('op','t0',t),px('op','t1',t),clamp(p(t,b,1.75,x=>x*x*(3-2*x))),t>n?'25 FT':null,Math.min(985,(px('op','t0',t)||[985])[0]+20))},
-house(t,s){bg();const h=W('house','two-story')-.1;if(t<h)head([['THAT HIGH?',NAVY]],pop(t,s+.05)*2,430,148);else head([['A TWO-STORY',NAVY],['HOUSE',RED]],pop(t,h),390,132);if(t>h)mark(px('hus','h0',t),px('hus','h1',t),clamp(p(t,h,.45)),'25 FT',Math.min(980,(px('hus','h0',t)||[980])[0]+60))},
+house(t,s){bg();const h=W('house','twostory')-.1;if(t<h)head([['THAT HIGH?',NAVY]],pop(t,s+.05)*2,430,148);else head([['A TWO-STORY',NAVY],['HOUSE',RED]],pop(t,h),390,132);if(t>h)mark(px('hus','h0',t),px('hus','h1',t),clamp(p(t,h,.45)),'25 FT',Math.min(980,(px('hus','h0',t)||[980])[0]+60))},
 held(t,s){bg();const h=W('held','held')-.08;head([['THE WINGS',NAVY],['HELD',GREEN]],pop(t,h-.25),390,150);check(540,1235,120,back(pop(t,h)))},
 next(t,s){bg();const q=back(pop(t,s));if(q>0)at(540,455,q,-.03,()=>{rr(-370,-95,740,190,34,NAVY,CREAM,8);tx('NEXT TIME',0,6,128,CREAM)})},
 sign(t,s){const L=TM.dur;bg();if(t<L-.12)signText(t,s);else head([['WHO BENT',NAVY],['THIS WING?',RED]],p(t,L-.12,.12,x=>x),390,128)}};
