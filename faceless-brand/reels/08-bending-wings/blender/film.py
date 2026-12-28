@@ -78,7 +78,7 @@ def supers(w,h,n,m=120):
     t=np.linspace(0,2*pi,m,endpoint=False); return np.stack([np.sign(np.cos(t))*np.abs(np.cos(t))**(2/n)*w,np.sign(np.sin(t))*np.abs(np.sin(t))**(2/n)*h],1)
 post=lambda f:None; pts=lambda f:{}
 if SH in('vindue','slut'):
-    mp,bg=world(SKY,0,1.15); so=sun(-1.13,4.2); root=make_plane()
+    mp,bg=world(SKY,0,1.15); so=sun(3.35,4.4,el=42); root=make_plane()
     for o in bpy.data.objects:
         if o.name.split('.')[0] in('krop','mave'): o.hide_render=True
     set_t=lambda t:4.9+2.5*sin(2*pi*.62*t-.9)+.7*sin(2*pi*1.43*t)
@@ -95,7 +95,7 @@ if SH in('vindue','slut'):
         lc=(1.55,1.0+k*.6,1.02); j=(am*jit(t,0),am*jit(t,3)); C.key(f,(lc[0],lc[1]+j[0]*.8,lc[2]+j[1]),(28,8.6+k*8+j[0]*14,2.0+j[1]*22),roll=j[0]*1.2+.004*sin(u*2),focus=14)
         fr.location=(1.55+.47,1.0+.47*7.4/26.5,1.02+.012); fr.rotation_mode='QUATERNION'; fr.rotation_quaternion=(Vector((26.5,7.4,.6))).to_track_quat('-Z','Y')
 elif SH in('stiv','bloed'):
-    mp,bg=world(SKY,0.5 if SH=='stiv' else 0,1.1); sun(0.5 if SH=='stiv' else 0,3.6); root=make_plane(); C=Cam(30)
+    mp,bg=world(SKY,0.5 if SH=='stiv' else 0,1.1); sun(0.5 if SH=='stiv' else 0,3.6); root=make_plane(); C=Cam(37 if SH=='stiv' else 31)
     for f in frames():
         t=T(f); u=t-a; k=u/(b-a); mapkey(mp,(.5 if SH=='stiv' else 0)+.012*u,f)
         if SH=='stiv':
@@ -146,7 +146,7 @@ elif SH=='bil':
     for i in range(5):
         for q in(-.13,.13): z=i/5*2*pi+q; o=box('eg',(.19,.022,.026),(cos(z)*.13,-.072,sin(z)*.13),ri,.006,sp,(0,-z,0))
     lathe('sk',[(.05,.0),(.165,.0),(.165,.022),(.05,.022)],di,80,'y',sp); box('ca',(.07,.07,.13),(-.15,.012,.03),ye,.012,w_)
-    cyl('ak',(0,.02,0),(0,.34,0),.03,dk,w_); cyl('arm',(0,.22,-.05),(0,.75,-.02),.028,dk,w_)
+    cyl('ak',(0,.02,0),(0,.27,0),.034,dk,w_)
     TOPZ=.97; yy=.235; cyl('da',(0,yy,-.02),(0,yy,.30),.034,dk,w_); cyl('st',(0,yy,.1),(0,yy,.52),.014,ri,w_); lathe('tk',[(0,0),(.095,0),(.10,.008),(.095,.018),(0,.018)],dk,48,par=w_).location=(0,yy,.13)
     lathe('to',[(0,0),(.11,0),(.12,.02),(.11,.05),(0,.06)],dk,48).location=(0,yy,TOPZ-.02); box('ch',(1.9,.10,.12),(0,yy+.06,TOPZ+.10),mat('lak',NAVY,.2,.2,1),.03)
     th=np.linspace(0,2*pi*6.5,300); P=[]
@@ -160,7 +160,7 @@ elif SH=='bil':
         t=T(f); x=(t-a)*vz+.35; h=max(hgt(x+d)+math.sqrt(max(0,.352**2-d*d))-.352 for d in np.linspace(-.2,.2,21)); w_.location=(0,0,.352+h*1.55); w_.keyframe_insert('location',frame=f); sp.rotation_euler=(0,x/.352,0); sp.keyframe_insert('rotation_euler',frame=f); gr.location=(-x+ (0),0,0); gr.keyframe_insert('location',frame=f)
         z0=.352+h*1.55+.148; fj.location=(0,yy,z0); fj.scale=(1,1,TOPZ-.02-z0); fj.keyframe_insert('location',frame=f); fj.keyframe_insert('scale',frame=f); k=(t-a)/(b-a); C.key(f,mixv((-1.15,1.75,.80),(-.80,1.9,.72),k),(0,.12,.60),focus=1.9)
 elif SH in('hal','op','hus','holdt'):
-    root=make_plane(); fx,fz=hangar(root); up=W('strange','bent')-.05; HE=house((37,-13),fz) if SH=='hus' else None; C=Cam(dict(hal=26,op=33,hus=32,holdt=26)[SH])
+    root=make_plane(); fx,fz=hangar(root); up=W('strange','bent')-.05; HE=house((37,-13),fz) if SH=='hus' else None; C=Cam(dict(hal=29,op=33,hus=32,holdt=26)[SH])
     for f in frames():
         t=T(f); k=(t-a)/(b-a); v=7.6*P_(t,up,1.75) if SH=='op' else 0 if SH=='hal' else 7.6
         if SH=='hus': v+=.05*sin(t*9)
@@ -170,7 +170,7 @@ elif SH in('hal','op','hus','holdt'):
         if SH=='op': C.key(f,mixv((46,-34,-1.5),(52,-27,1.0),io(k)),mixv((17,3,2.5),(17,3,5.0),k))
         if SH=='hus':
             C.key(f,mixv((58,-44,-2.4),(53,-46,-1.6),io(k)),(29,2,3.2)); q=clamp((t-a+.02)/.34); z=0 if q>=1 else 26*(1-q*q); w_=t-a-.32; sq=0 if w_<0 else .16*math.exp(-w_*9)*cos(w_*26); HE.location=(37,-13,fz+z); HE.scale=(1+sq*.5,1+sq*.5,1-sq); HE.keyframe_insert('location',frame=f); HE.keyframe_insert('scale',frame=f)
-        if SH=='holdt': C.key(f,mixv((9,-25,-4.8),(12,-22,-4.6),k),(19,3,4.2))
+        if SH=='holdt': C.key(f,mixv((9,-25,-4.8),(12,-22,-4.6),k),(17.5,3,4.2))
     def pts(f):
         g=lambda v:[round(c_,4) for c_ in wtc(s,C.o,v)[:2]]; o={'t0':g(tip(0)),'t1':g(tip(7.6))}
         if SH=='hus': o['h0']=g(Vector((42.3,-17.5,fz))); o['h1']=g(Vector((42.3,-17.5,fz+7.6)))
