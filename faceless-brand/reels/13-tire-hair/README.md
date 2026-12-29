@@ -12,14 +12,14 @@ It's not for grip, and it's not there to make it quieter. The answer is at the e
 
 📤 Send this to one friend with new tires.
 
-Follow for #14: why your plane seat doesn't line up with the window. ✈️
+Follow for #14: who dented the champagne bottle? 🍾
 
 #wrongonpurpose #cars #tires #engineering #didyouknow
 ```
 
 ## Fastgjort kommentar
 ```
-They're called vent spews, and most of them wear off as you drive. What should I explain next? Follow for #14 ✈️
+They're called vent spews, and most of them wear off as you drive. What should I explain next? Follow for #14 🍾
 ```
 
 ## YouTube
