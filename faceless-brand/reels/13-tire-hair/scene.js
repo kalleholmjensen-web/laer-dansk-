@@ -25,7 +25,7 @@ const cut=(t,o)=>{const q=g.createLinearGradient(0,300,0,1100);q.addColorStop(0,
  const L=o.lift||0;at(0,-L,1,0,()=>{g.beginPath();g.rect(-30,690,1140,Y0-690);g.fillStyle=STEEL;g.fill();g.lineWidth=14;g.strokeStyle=NAVY;g.stroke();g.fillStyle='#E4E9EF';g.fillRect(-30,712,1140,22);const k=o.vent||0;if(k>0)VX.forEach((x,i)=>{const z=clamp(k*1.6-i*.15);if(z<=0)return;const h=(Y0-690)*z;g.fillStyle='#FCE9C9';g.fillRect(x-24,Y0-h-(z>=1?9:0),48,h+18);line(x-24,Y0,x-24,Y0-h,NAVY,11);line(x+24,Y0,x+24,Y0-h,NAVY,11)})});
  if(o.hair)VX.forEach((x,i)=>hr(x,o.hair*(300+(i%3)*22)));
  return y};
-const bub=(x,y,r,a=1)=>al(a,()=>{g.beginPath();g.ellipse(x,y,r*1.25,r,0,0,7);g.fillStyle='#BFE3F5';g.fill();g.lineWidth=10;g.strokeStyle=NAVY;g.stroke();g.beginPath();g.arc(x-r*.4,y-r*.35,r*.2,0,7);g.fillStyle='#fff';g.fill()});
+const bub=(x,y,r,a=1)=>al(clamp(a),()=>{g.beginPath();g.ellipse(x,y,r*1.25,r,0,0,7);g.fillStyle='#BFE3F5';g.fill();g.lineWidth=10;g.strokeStyle=NAVY;g.stroke();g.beginPath();g.arc(x-r*.4,y-r*.35,r*.2,0,7);g.fillStyle='#fff';g.fill()});
 const plane=(x,y,s,r)=>at(x,y,s,r,()=>{const P=(a,c)=>{g.beginPath();a.forEach(q=>g.lineTo(...q));g.closePath();g.fillStyle=c;g.fill();g.lineWidth=13;g.lineJoin='round';g.strokeStyle=NAVY;g.stroke()};P([[150,0],[-120,-95],[-60,0]],'#fff');P([[150,0],[-120,95],[-60,0]],'#DDE3EA');P([[-60,0],[-95,-22],[-95,22]],RED)});
 const F0=[0,.6,30,0,1.15,0];
 const H=[['WHY THE',NAVY],['HAIR?',RED]];
@@ -47,7 +47,7 @@ mold(t,s){show(TY,M1,M2);const pr_=W('mold','pressed')-.02,ho=W('mold','hot')-.0
  if(t<pr_)head([['SOFT',NAVY],['RUBBER',RED]],pop(t,s),400,152);else head([['HOT',NAVY],['MOLD',RED]],pop(t,pr_),400,165)},
 air(t,s){const ho=W('air','holes')-.15,so=W('air','so')-.08,ve=W('air','tiny')-.15;const k=p(t,s,.7);cut(t,{y:lerp(1240,Y0+8,k),soft:1-k,dent:t<so?p(t,s+.45,.3):1-p(t,ve+.4,.4)*.55,vent:p(t,ve,.55,x=>x)});
  VX.forEach((x,i)=>bub(x+Math.sin(t*7+i)*5,lerp(1150-i%2*30,Y0+32,k),30+4*Math.sin(t*9+i*2)));
- if(t>ho&&t<so)VX.forEach((x,i)=>{const q=back(pop(t,ho+i*.04));for(const[c,l]of[[CREAM,26],[RED,14]]){g.beginPath();g.arc(x,Y0+36,72*q,0,7);g.lineWidth=l;g.strokeStyle=c;g.stroke()}});
+ if(t>ho&&t<so)VX.forEach((x,i)=>{const q=back(pop(t,ho+i*.04));for(const[c,l]of[[CREAM,26],[RED,14]]){g.beginPath();g.arc(x,Y0+36,Math.max(0,72*q),0,7);g.lineWidth=l;g.strokeStyle=c;g.stroke()}});
  if(t<ho)pill('AIR',540,1250,70,'#BFE3F5',NAVY,back(pop(t,W('air','air')-.1)));bar(t);
  if(t<so)head([['TRAPPED AIR',NAVY],['MAKES HOLES',RED]],pop(t,s),400,124);else head([['SO: TINY',NAVY],['AIR VENTS',GREEN]],pop(t,so),400,146)},
 answer(t,s){const es=W('answer','escapes')-.2,li=W('answer','little')-.1,th=W('answer',"that's")-.12;const e=p(t,es,.7,x=>x),h=p(t,li,.95),L=p(t,th,.38,x=>x*x);cut(t,{y:Y0+8,dent:.45*(1-e),vent:1,hair:h,lift:L*1100,sway:L});
