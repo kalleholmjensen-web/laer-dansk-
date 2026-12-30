@@ -1,0 +1,51 @@
+import {THREE,TM,g,CREAM,NAVY,RED,YEL,STEEL,GREEN,clamp,lerp,back,p,W,rr,tx,al,at,line,arrow,cross,check,head,pill,scene,v3,pr,lam,mesh,look,mix,gl,page,signText,brand} from '../common/stage.js';
+import {setNo} from '../common/lib.js';
+import {box,pop,spr,glow,sky,follow,flash,LAND,TRK,SHARP,TRACKSET,R,stones} from '../common/kit.js';
+setNo(11);
+/* skib langs z med stævnen mod +z; vandlinjen er y=0 */
+const SH=new THREE.Group(),HU=new THREE.Group(),BU=new THREE.Group();scene.add(SH);SH.add(HU,BU);
+{const NU=40,NV=30,sf=(y0,y1,col,w)=>{for(const m of[-1,1]){const P=[],I=[];for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const y=lerp(y0,y1,j/NV),u=i/NU,h=(y+3)/7,zb=5.2+Math.max(0,y)*.75,wd=2.7*(.62+.38*Math.min(1,h*1.3))+w;P.push(m*wd*Math.pow(1-Math.pow(u,2.6),.75),y,lerp(-46,zb+w,Math.pow(u,.5)))}for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const k=j*(NU+1)+i;I.push(k,k+1,k+NU+1,k+1,k+NU+2,k+NU+1)}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));q.setIndex(I);q.computeVertexNormals();if(w)HU.add(new THREE.Mesh(q,new THREE.MeshBasicMaterial({color:NAVY,side:m>0?THREE.FrontSide:THREE.BackSide})));else mesh(q,lam(col,{side:THREE.DoubleSide}),0,HU)}};
+ sf(-3,.25,RED,0);sf(.25,.7,CREAM,0);sf(.7,3.1,'#3F6296',0);sf(-3.08,3.2,NAVY,.09);
+ const C=['#F7C531','#2F8F6B','#F0502A','#5B7FB8','#F5EDDC','#8C6BB1'];for(let i=0;i<9;i++)for(let j=0;j<(i?2:1);j++)box(4.3,1.5,3.3,C[(i*2+j*3)%6],HU,0,3.75+j*1.56,-.2-i*3.55,.07);
+ box(.22,1.5,.22,CREAM,HU,0,3.9,5.4,.05);for(const x of[-1,1]){const a=mesh(new THREE.TorusGeometry(.32,.1,8,20),lam(CREAM),.04,HU);a.position.set(x*1.55,2.1,4.3);a.rotation.y=x*.9}
+ const b=mesh(new THREE.SphereGeometry(1.25,40,30).scale(1,1,2.5),lam(RED),.09,BU);b.position.set(0,-1.75,5.2)}
+const show=(...a)=>{SH.visible=a.includes(SH);TRACKSET.forEach(o=>o.visible=a.includes(o))};
+/* bølger: skibets top ved stævnen (z=5), næsens top foran (z=8) → modsat fase */
+const K=Math.PI/3,env=d=>clamp((d+2.2)/2.2)*Math.exp(-Math.max(0,d)*.05);
+const hS=z=>env(5-z)*Math.cos(K*(5-z)),hB=z=>env(8-z)*Math.cos(K*(8-z));
+const rip=(z,t)=>.07*Math.sin(z*2.1+t*7)+.05*Math.sin(z*3.7+t*4);
+const path=(H,X=1.5)=>{const P=[];for(let z=24;z>=-44;z-=.4)P.push(pr(v3(X,H(z),z)));return P};
+const trace=P=>{g.beginPath();g.moveTo(-60,P[0][1]);P.forEach(q=>g.lineTo(q[0],q[1]));g.lineTo(1140,P.at(-1)[1])};
+const wline=(H,col,w=20)=>{const P=path(H);for(const[c,l]of[[NAVY,w+16],[col,w]]){trace(P);g.lineWidth=l;g.lineJoin=g.lineCap='round';g.strokeStyle=c;g.stroke()}};
+const sea=(t,cam,H,o={})=>{show(SH);SH.position.y=o.y??.12*Math.sin(t*3);SH.rotation.x=(o.pitch||0)+.012*Math.sin(t*3+1);look(...cam,o.shake||0,t);sky(t,o.v??260);const P=path(H);const fillS=c=>{trace(P);g.lineTo(1140,1990);g.lineTo(-60,1990);g.closePath();g.fillStyle=c;g.fill()};const gd=g.createLinearGradient(0,900,0,1920);gd.addColorStop(0,'#3E93BF');gd.addColorStop(1,'#174B73');fillS(gd);gl();al(o.a??.30,()=>fillS('#2F7FAE'));
+ const v=o.v??260;g.save();trace(P);g.lineTo(1140,1990);g.lineTo(-60,1990);g.closePath();g.clip();for(let i=0;i<16;i++){const x=((i*197+t*v*(2.2+i%3*.5))%1500)-200,y=1130+(i*83)%760,l=60+v*.25;al(.32,()=>line(x,y,x+l,y,'#DDF1FA',9))}g.restore();
+ trace(P);g.lineWidth=26;g.lineJoin='round';g.strokeStyle=NAVY;g.stroke();trace(P);g.lineWidth=14;g.strokeStyle='#fff';g.stroke()};
+const spray=(t,h,n=46)=>{const q=pr(v3(1,h,5.4));for(let i=0;i<n;i++){const u=((t*1.5+i*.618)%1),a=-(.5+((i*.377)%1)*1.6),v=260+((i*.71)%1)*330,x=q[0]+Math.cos(a)*v*u*1.1+30,y=q[1]+Math.sin(a)*v*u+520*u*u,r=(6+(i%4)*5)*(1-u*.6);al(1-u,()=>{g.beginPath();g.arc(x,y,r+5,0,7);g.fillStyle=NAVY;g.fill();g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#fff';g.fill()})}};
+const dial=(x,y,s,v,a,b,ttl)=>at(x,y,s,0,()=>{g.beginPath();g.arc(0,0,190,Math.PI,0);g.lineTo(190,84);g.lineTo(-190,84);g.closePath();g.fillStyle=CREAM;g.fill();g.lineWidth=16;g.lineJoin='round';g.strokeStyle=NAVY;g.stroke();for(const[f,h,c]of[[0,.33,RED],[.33,.66,YEL],[.66,1,GREEN]]){g.beginPath();g.arc(0,0,145,Math.PI*(1+f),Math.PI*(1+h));g.lineWidth=36;g.lineCap='butt';g.strokeStyle=c;g.stroke()}const q=Math.PI*(1+v);line(0,0,Math.cos(q)*140,Math.sin(q)*140,NAVY,20);g.beginPath();g.arc(0,0,24,0,7);g.fillStyle=NAVY;g.fill();tx(a,-140,46,38,NAVY);tx(b,140,46,38,NAVY);tx(ttl,0,54,40,NAVY)});
+const saw=(x,y,r,a)=>at(x,y,1,a,()=>{g.beginPath();for(let i=0;i<=36;i++){const q=i/36*Math.PI*2,m=i%2?r:r*.84;g.lineTo(Math.cos(q)*m,Math.sin(q)*m)}g.closePath();g.fillStyle=STEEL;g.fill();g.lineWidth=13;g.lineJoin='round';g.strokeStyle=NAVY;g.stroke();g.beginPath();g.arc(0,0,r*.3,0,7);g.fillStyle=YEL;g.fill();g.stroke();for(let i=0;i<4;i++)line(Math.cos(i*1.571)*r*.45,Math.sin(i*1.571)*r*.45,Math.cos(i*1.571)*r*.68,Math.sin(i*1.571)*r*.68,NAVY,10)});
+const nose=(k,z=0,y=0)=>{BU.visible=k>.02;BU.scale.set(k,k,k);BU.position.set(0,-1.75*(1-k)+y,5.2*(1-k)+z)};
+const NP=()=>pr(v3(0,-1.75+SH.position.y,7));
+const F0=[21,.7,28,0,.7,1.5];
+const D={
+hook(t,s){HU.position.z=0;const f0=.42,f=p(t,.1,.32,x=>x*x),hit=t>f0?Math.exp(-(t-f0)*6):0,dn=W('hook',"don't")-.08,cu=W('hook','cut')-.05;nose(1+.16*hit*Math.sin((t-f0)*34),lerp(16,0,f),lerp(-1,0,f));sea(t,mix(F0,[19,.5,24.5,0,.5,2.4],p(t,0,3,x=>x)),z=>.35*(hB(z)*.4)+rip(z,t),{shake:.12*hit});const n=NP();if(t>f0&&t<f0+.35)for(let i=0;i<10;i++){const a=i/10*6.283,u=(t-f0)/.35;line(n[0]+90+Math.cos(a)*(120+u*150),n[1]+Math.sin(a)*(120+u*150),n[0]+90+Math.cos(a)*(170+u*170),n[1]+Math.sin(a)*(170+u*170),YEL,16)}
+ if(t>W('hook','giant')-.1&&t<dn){const m=Math.sin(t*10)*12;al(p(t,W('hook','giant')-.1,.15),()=>arrow(n[0]-30,n[1]-350+m,n[0]-10,n[1]-150+m,YEL,44))}
+ if(t>dn){const k=p(t,dn,.35),j=pr(v3(0,-1.75,5));saw(lerp(1250,j[0],k),lerp(1500,j[1],k),165,-t*16);if(t>cu+.18){flash(.26*Math.abs(Math.sin((t-cu)*12)));cross(j[0],j[1],190,back(pop(t,cu+.18)))}}
+ if(t<dn)head([['WHO ADDED',NAVY],['THIS?',RED]],1,400,134);else head([["DON'T",NAVY],['CUT IT OFF',RED]],pop(t,dn),400,142)},
+wave(t,s){HU.position.z=0;nose(0);const pu=W('wave','pushes')-.1,hu=W('wave','huge')-.08,mk=W('wave','and')-.08,bu=W('wave','burns')-.1;const A=lerp(.35,1.75,p(t,pu,.9));const H=z=>A*hS(z)+rip(z,t);sea(t,t<mk?mix([24,.8,24,0,.9,1.8],[26,1.2,20,0,.9,2.6],p(t,s,2.4)):mix([25,2,29,0,1.2,1.8],[20,1.2,23,0,1,2.6],p(t,mk,1.8)),H,{pitch:-.02*A,shake:.03*A});spray(t,A*.9,Math.floor(20+A*26));
+ if(t>hu&&t<mk){const a=pr(v3(1.5,A,5));const m=Math.sin(t*11)*12;arrow(a[0]-185,a[1]+150+m,a[0]-185,a[1]-110+m,RED,42)}
+ if(t>mk){const v=lerp(.92,.05,p(t,mk+.25,1.2,x=>x));dial(540,1360,1.05*back(pop(t,mk)),v+.012*Math.sin(t*40),'E','F','FUEL');if(t>bu)flash(.16*Math.abs(Math.sin((t-bu)*9)))}
+ if(t<hu)head([['WITHOUT IT...',NAVY]],pop(t,s)*2,430,132);else if(t<mk)head([['HUGE',NAVY],['WAVE',RED]],pop(t,hu),400,160);else head([['WAVES',NAVY],['BURN FUEL',RED]],pop(t,mk),400,142)},
+strange(t,s){const no=W('strange','nose')-.12,mk=W('strange','makes')-.12;nose(1);const o=p(t,no-.35,.7,x=>x*x*(3-2*x));HU.position.z=-34*o;const A=p(t,mk-.15,.6);sea(t,mix([22,.6,27,0,.4,2],[23,.3,17,0,-.3,4.5],p(t,s,2.2)),z=>1.25*A*hB(z)+rip(z,t),{});
+ if(t>mk){const n=pr(v3(1.5,1.25,8)),m=Math.sin(t*11)*10;al(pop(t,mk),()=>arrow(n[0],n[1]-190+m,n[0],n[1]-50+m,YEL,40))}
+ if(t<no-.1)head([['IT GETS',NAVY],['STRANGER',RED]],pop(t,W('strange','gets')-.05),400,146);else head([['THE NOSE MAKES',NAVY],['A WAVE TOO',RED]],pop(t,no-.1),400,108)},
+cancel(t,s){nose(1);HU.position.z=lerp(-34,0,p(t,s,.5));const di=W('cancel','dips')-.1,wv=W('cancel','wave')-.2,ot=W('cancel','other')-.1,ri=W('cancel','rises')-.1,so=W('cancel','so')-.05,ou=W('cancel','out')-.1;const A=1.5*(1-p(t,so+.05,.75)),q=p(t,ot-.1,.35);const H=z=>.14*hB(z)*p(t,so,.6)+rip(z,t)*.8;sea(t,mix([25,.5,20,0,0,3],[24,.5,23,0,.2,2.2],p(t,s,3.6)),H,{a:.36});
+ if(t<so+.9){const a=1-p(t,so+.6,.3);al(a,()=>{if(q>0)al(q,()=>wline(z=>A*hS(z),RED,22));wline(z=>A*hB(z)*.95,YEL,22);const m=Math.sin(t*11)*10,n=pr(v3(1.5,0,5));if(t<so){if(t>di)arrow(n[0],n[1]-170+m,n[0],n[1]+55+m,YEL,38);if(t>ri)arrow(n[0]+110,n[1]+210-m,n[0]+110,n[1]-60-m,RED,38);if(t>s+.3)pill('NOSE',190,1330,54,YEL,NAVY,back(pop(t,s+.3)));if(t>ot)pill('SHIP',890,1330,54,RED,CREAM,back(pop(t,ot)))}})}
+ if(t>ou)check(540,1300,110,back(pop(t,ou)));
+ if(t<ot-.05)head([['ONE DIPS',NAVY]],pop(t,wv)*2,430,146);else if(t<so)head([['ONE DIPS',NAVY],['ONE RISES',RED]],2,430,140);else head([['ALMOST',NAVY],['CANCELLED',GREEN]],pop(t,so),400,142)},
+slow(t,s){nose(1);HU.position.z=0;const ri=W('slow','right')-.1,sl=W('slow','go')-.05,dr=W('slow','drags')-.35;const k=p(t,sl+.1,.6),v=lerp(420,60,k);const T=t<sl+.1?t:sl+.1+(t-sl-.1)*.35;sea(T,mix(mix([24,.7,26,0,.4,2.6],[21,.5,24,0,.3,3.2],p(t,s,1.8)),[18,-.4,21,0,-.7,5.6],p(t,sl,.9)),z=>lerp(.12,.3,k)*hB(z)+rip(z,T),{v:v,y:.1*Math.sin(t*3),a:.26});
+ const n=NP();if(t>dr){flash(.18*Math.abs(Math.sin((t-dr)*8)));for(let i=0;i<3;i++){const m=((t*2.2+i/3)%1);al(Math.sin(m*Math.PI),()=>arrow(n[0]-330+m*130,n[1]-95+i*95,n[0]-190+m*130,n[1]-95+i*95,RED,34))}}
+ const u=lerp(.8,.12,k)+.015*Math.sin(t*22);dial(790,1365,.95*back(pop(t,s+.1)),u,'0','MAX','SPEED');if(t>ri&&t<sl)check(790,1090,80,back(pop(t,ri)));
+ if(t<sl)head([['ONLY AT THE',NAVY],['RIGHT SPEED',GREEN]],pop(t,s+.1),400,122);else head([['TOO SLOW?',NAVY],['IT DRAGS',RED]],pop(t,t<dr?sl:sl)*(t<dr?.62:2),400,142)},
+next(t,s){show(LAND,TRK,SHARP);const u=t-s,rk=W('next','rocks')-.1,j=t>rk?.12*Math.exp(-(t-rk)*5):0;look(...mix([9.5,6.5,19,0,-1.2,1],[6.5,3.4,14.5,1,-1.4,3],p(t,s-.1,2.6)),.02+j,t);sky(t,120);gl();const sh=W('next','sharp')-.1;if(t>sh){const q=pr(v3(6,-1.7,6.4)),m=Math.sin(t*11)*12;arrow(q[0]+20,q[1]-300+m,q[0]+10,q[1]-70+m,YEL,42)}follow(12,pop(t,s-.02))},
+sign(t,s){HU.position.z=0;const L=TM.dur,u=t-L,k=p(t,L-.3,.28,x=>x*x);nose(1,16*k,-k);sea(u+6*Math.PI,mix([22,.5,25,0,.4,2.4],F0,p(t,s,L-s)),z=>.14*hB(z)*(1-k)+rip(z,u+6*Math.PI),{});if(t<L-.12){signText(t,s);pill('FOLLOW FOR #12',540,1600,74,RED,CREAM,back(pop(t,W('sign','on')-.05)))}else head([['WHO ADDED',NAVY],['THIS?',RED]],p(t,L-.12,.12,x=>x),400,134)}};
+page(D,{cover(){HU.position.z=0;nose(1.12);sea(.4,[19,.5,25,0,1.1,2.6],z=>.15*hB(z)+rip(z,.4),{});const n=NP();arrow(n[0]+60,n[1]+400,n[0]+30,n[1]+190,YEL,54);brand();head([['WHO ADDED',NAVY]],2,390,132);head([['THIS?',RED]],2,540,182)}});
