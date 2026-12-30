@@ -4,7 +4,7 @@ import sys, os, subprocess, json; sys.path.insert(0, os.path.join(os.path.dirnam
 from synth import *
 D=os.environ["SFX_DIR"]; fx=np.zeros((N,2))
 T=json.load(open(sys.argv[1]+"/timing.json")); s={x["id"]:x["s"] for x in T["scenes"]}
-def w(sc,word): return next(x["s"] for x in T["words"] if x["scene"]==sc and x["w"].strip(".,").lower()==word)
+def w(sc,word): return next(x["s"] for x in T["words"] if x["scene"]==sc and x["w"].strip(".,!").lower()==word)
 def load(f):
     a=np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",f"{D}/{f}.mp3","-f","f32le","-ac","2","-ar",str(SR),"-"],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).astype(float)
     return a/np.abs(a).max()
